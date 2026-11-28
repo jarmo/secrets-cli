@@ -10,13 +10,13 @@ import (
 func TestPrintUsersSorted(t *testing.T) {
 	users := []crypto.VaultUser{
 		{Name: "zoe"},
-		{Name: "owner", PasswordBased: true},
+		{Name: "owner"},
 		{Name: "alice"},
 		{Name: "bob"},
 	}
 	var output bytes.Buffer
 	printUsers(&output, users)
-	want := "alice\nbob\nowner (vault password)\nzoe\n"
+	want := "alice\nbob\nowner\nzoe\n"
 	if output.String() != want {
 		t.Fatalf("Unexpected user list:\n%s\nwant:\n%s", output.String(), want)
 	}

@@ -318,7 +318,7 @@ func TestExecute_Initialize(t *testing.T) {
   vaultPath := "/foo/bar/baz"
   vaultAlias := "foo-bar"
 
-  switch parsedCommand := Command(version, []string{"initialize", "--path", vaultPath, "--alias", vaultAlias, "--user", "alice", "--users-dir", "/tmp/users"}).(type) {
+  switch parsedCommand := Command(version, []string{"initialize", "--path", vaultPath, "--alias", vaultAlias, "--users-dir", "/tmp/users"}).(type) {
     case command.Initialize:
       if parsedCommand.VaultPath != vaultPath {
         t.Fatalf("Expected vault path to be '%v', but was '%v'", vaultPath, parsedCommand.VaultPath)
@@ -326,8 +326,8 @@ func TestExecute_Initialize(t *testing.T) {
       if parsedCommand.VaultAlias != vaultAlias {
         t.Fatalf("Expected VaultAlias to be '%v' but was: '%v'", vaultAlias, parsedCommand.VaultAlias)
       }
-      if parsedCommand.User != "alice" || parsedCommand.UsersDirectory != "/tmp/users" {
-        t.Fatalf("Expected user authentication during initialization: %+v", parsedCommand)
+      if parsedCommand.UsersDirectory != "/tmp/users" {
+        t.Fatalf("Expected configured users directory during initialization: %+v", parsedCommand)
       }
     default:
       t.Fatalf("Got unexpected command: %T", parsedCommand)
@@ -388,46 +388,46 @@ func TestExecute_UserListAndRemove(t *testing.T) {
   }
 }
 
-func TestParseUserAuthenticationForVaultCommands(t *testing.T) {
+func TestParseUsersDirectoryForVaultCommands(t *testing.T) {
 	for _, args := range [][]string{
-		{"list", "--alias=production", "--user=alice", "--users-dir=/tmp/users"},
-		{"add", "example", "--user=alice", "--users-dir=/tmp/users"},
-		{"edit", uuid.NewV4().String(), "--user=alice", "--users-dir=/tmp/users"},
-		{"delete", uuid.NewV4().String(), "--user=alice", "--users-dir=/tmp/users"},
-		{"user-add", "bob", "--user=alice", "--users-dir=/tmp/users"},
-		{"user-list", "--user=alice", "--users-dir=/tmp/users"},
-		{"user-remove", "bob", "--user=alice", "--users-dir=/tmp/users"},
+		{"list", "--alias=production", "--users-dir=/tmp/users"},
+		{"add", "example", "--users-dir=/tmp/users"},
+		{"edit", uuid.NewV4().String(), "--users-dir=/tmp/users"},
+		{"delete", uuid.NewV4().String(), "--users-dir=/tmp/users"},
+		{"user-add", "bob", "--users-dir=/tmp/users"},
+		{"user-list", "--users-dir=/tmp/users"},
+		{"user-remove", "bob", "--users-dir=/tmp/users"},
 	} {
 		parsed := Command(version, args)
-		var userName, usersDirectory string
+		var usersDirectory string
 		switch cmd := parsed.(type) {
 		case command.List:
-			userName, usersDirectory = cmd.User, cmd.UsersDirectory
+			usersDirectory = cmd.UsersDirectory
 		case command.Add:
-			userName, usersDirectory = cmd.User, cmd.UsersDirectory
+			usersDirectory = cmd.UsersDirectory
 		case command.Edit:
-			userName, usersDirectory = cmd.User, cmd.UsersDirectory
+			usersDirectory = cmd.UsersDirectory
 		case command.Delete:
-			userName, usersDirectory = cmd.User, cmd.UsersDirectory
+			usersDirectory = cmd.UsersDirectory
 		case command.UserAdd:
-			userName, usersDirectory = cmd.User, cmd.UsersDirectory
+			usersDirectory = cmd.UsersDirectory
 		case command.UserList:
-			userName, usersDirectory = cmd.User, cmd.UsersDirectory
+			usersDirectory = cmd.UsersDirectory
 		case command.UserRemove:
-			userName, usersDirectory = cmd.User, cmd.UsersDirectory
+			usersDirectory = cmd.UsersDirectory
 		default:
 			t.Fatalf("Unexpected command type %T for %v", parsed, args)
 		}
-		if userName != "alice" || usersDirectory != "/tmp/users" {
-			t.Fatalf("Invalid user options for %v: %q %q", args, userName, usersDirectory)
+		if usersDirectory != "/tmp/users" {
+			t.Fatalf("Invalid users directory for %v: %q", args, usersDirectory)
 		}
 	}
 }
 
 func TestExecute_UserDestroy(t *testing.T) {
-  switch parsedCommand := Command(version, []string{"user-destroy", "bob", "--user", "alice"}).(type) {
+  switch parsedCommand := Command(version, []string{"user-destroy", "bob"}).(type) {
   case command.UserDestroy:
-    if parsedCommand.Username != "bob" || parsedCommand.User != "alice" {
+    if parsedCommand.Username != "bob" {
       t.Fatalf("Unexpected user-destroy arguments: %+v", parsedCommand)
     }
   default:

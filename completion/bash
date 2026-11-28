@@ -21,7 +21,7 @@ _secrets_completion() {
     case "${COMP_WORDS[i]}" in
       --users-dir=*) users_dir="${COMP_WORDS[i]#--users-dir=}" ;;
       --users-dir) if (( i+1 < COMP_CWORD )); then ((i++)); users_dir="${COMP_WORDS[i]}"; fi ;;
-      --alias|--user|--path) ((i++)) ;;
+      --alias|--path) ((i++)) ;;
       -*) ;;
       *) ((positional_count+=1)) ;;
     esac
@@ -32,11 +32,6 @@ _secrets_completion() {
       while IFS= read -r candidate; do
         [[ "$candidate" == "$current"* ]] && COMPREPLY+=("$candidate")
       done < <(command secrets __complete aliases)
-      return ;;
-    --user)
-      while IFS= read -r candidate; do
-        [[ "$candidate" == "$current"* ]] && COMPREPLY+=("$candidate")
-      done < <(command secrets __complete users "$users_dir")
       return ;;
     --path|--users-dir)
       compopt -o filenames
@@ -49,17 +44,11 @@ _secrets_completion() {
   esac
 
   case "$current" in
-    --alias=*|--user=*)
+    --alias=*)
       prefix="${current%%=*}="
-      if [[ "$prefix" == '--alias=' ]]; then
-        while IFS= read -r candidate; do
-          [[ "$candidate" == "${current#*=}"* ]] && COMPREPLY+=("$prefix$candidate")
-        done < <(command secrets __complete aliases)
-      else
-        while IFS= read -r candidate; do
-          [[ "$candidate" == "${current#*=}"* ]] && COMPREPLY+=("$prefix$candidate")
-        done < <(command secrets __complete users "$users_dir")
-      fi
+      while IFS= read -r candidate; do
+        [[ "$candidate" == "${current#*=}"* ]] && COMPREPLY+=("$prefix$candidate")
+      done < <(command secrets __complete aliases)
       return ;;
     --path=*|--users-dir=*)
       prefix="${current%%=*}="
@@ -82,11 +71,11 @@ _secrets_completion() {
   if [[ "$current" == -* ]] || { [[ -z "$current" && "$positional_expected" == false ]]; }; then
     case "$subcommand" in
       list|add|edit|delete|user-add|user-list|user-remove)
-        options=(--alias --path --user --users-dir --help -h) ;;
+        options=(--alias --path --users-dir --help -h) ;;
       initialize)
-        options=(--alias --path --user --users-dir --help -h) ;;
+        options=(--alias --path --users-dir --help -h) ;;
       user-destroy)
-        options=(--user --users-dir --help -h) ;;
+        options=(--users-dir --help -h) ;;
       user-create|user-activate|user-password-change)
         options=(--users-dir --help -h) ;;
       *) options=(--help -h) ;;

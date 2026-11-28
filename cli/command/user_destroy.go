@@ -12,19 +12,23 @@ import (
 
 type UserDestroy struct {
 	Username         string
-	User           string
 	UsersDirectory string
 }
 
 func (command UserDestroy) Execute() {
-	if err := command.destroy(input.AskPassword("Enter user password: ")); err != nil {
+	username, password, err := input.AskCredentials()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	if err := command.destroy(username, password); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 	fmt.Printf("User %s destroyed!\n", command.Username)
 }
 
-func (command UserDestroy) destroy(password []byte) error {
+func (command UserDestroy) destroy(username string, password []byte) error {
 	defer func() {
 		for i := range password {
 			password[i] = 0
@@ -34,7 +38,7 @@ func (command UserDestroy) destroy(password []byte) error {
 	if directory == "" {
 		directory = path.UsersDirectory()
 	}
-	_, privateKey, err := user.Authenticate(directory, command.User, password)
+	_, privateKey, err := user.Authenticate(directory, username, password)
 	if err != nil {
 		return err
 	}

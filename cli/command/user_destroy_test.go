@@ -31,11 +31,11 @@ func TestUserDestroyRevokesConfiguredVaults(t *testing.T) {
 		t.Fatal(err)
 	}
 	path.Store(vaultPath, "production")
-	command := UserDestroy{Username: "bob", User: "alice", UsersDirectory: directory}
-	if err := command.destroy([]byte("wrong-password")); err == nil {
+	command := UserDestroy{Username: "bob", UsersDirectory: directory}
+	if err := command.destroy("alice", []byte("wrong-password")); err == nil {
 		t.Fatal("Incorrect user password destroyed the account")
 	}
-	if err := command.destroy([]byte("alice-password")); err != nil {
+	if err := command.destroy("alice", []byte("alice-password")); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := user.Load(directory, "bob"); !os.IsNotExist(err) {

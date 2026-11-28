@@ -50,9 +50,6 @@ func TestInitializeVault(t *testing.T) {
   if err != nil || len(entries) != 0 {
     t.Fatalf("New user cannot open initialized vault: %v", err)
   }
-  if _, err := storage.Read(vaultPath, []byte("alice-password")); err == nil {
-    t.Fatal("User-only vault unexpectedly allows password-based access")
-  }
   if err := user.Register(directory, "bob", []byte("bob-password")); err != nil {
     t.Fatal(err)
   }
@@ -87,7 +84,21 @@ func TestInitializeExecuteUsesConfiguredUsersDirectory(t *testing.T) {
     t.Fatal(err)
   }
   vaultPath := filepath.Join(t.TempDir(), "vault.json")
-  Initialize{VaultPath: vaultPath, VaultAlias: "personal", User: "alice"}.Execute()
+  stdin, err := os.CreateTemp(t.TempDir(), "stdin")
+  if err != nil {
+    t.Fatal(err)
+  }
+  defer stdin.Close()
+  if _, err := stdin.WriteString("alice\n"); err != nil {
+    t.Fatal(err)
+  }
+  if _, err := stdin.Seek(0, 0); err != nil {
+    t.Fatal(err)
+  }
+  previousStdin := os.Stdin
+  os.Stdin = stdin
+  defer func() { os.Stdin = previousStdin }()
+  Initialize{VaultPath: vaultPath, VaultAlias: "personal"}.Execute()
   if configuredPath, err := path.Get("personal"); err != nil || configuredPath != vaultPath {
     t.Fatalf("Vault alias was not configured: %q, %v", configuredPath, err)
   }

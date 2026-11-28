@@ -12,12 +12,11 @@ type Delete struct {
   Id uuid.UUID
   VaultPath string
   VaultAlias string
-  User string
   UsersDirectory string
 }
 
 func (command Delete) Execute() {
-  openedVault := vaultfile.Open(vaultfile.Path(command.VaultAlias, command.VaultPath), command.User, command.UsersDirectory)
+  openedVault := vaultfile.Open(vaultfile.Path(command.VaultAlias, command.VaultPath), command.UsersDirectory)
   deletedSecret, newSecrets, err := vault.Delete(openedVault.Secrets, command.Id)
   if err != nil {
     fmt.Println(err)

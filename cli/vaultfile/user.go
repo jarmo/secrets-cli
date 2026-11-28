@@ -15,16 +15,15 @@ import (
 type Vault struct {
 	Secrets    []secret.Secret
 	path       string
-	password   []byte
 	privateKey *ecdh.PrivateKey
 }
 
-func Open(vaultPath, username, usersDirectory string) Vault {
-	if username == "" {
-		secrets, path, password := Read(vaultPath)
-		return Vault{Secrets: secrets, path: path, password: password}
+func Open(vaultPath, usersDirectory string) Vault {
+	username, password, err := input.AskCredentials()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
 	}
-	password := input.AskPassword("Enter user password: ")
 	defer clearPassword(password)
 	vault, err := OpenWithPassword(vaultPath, username, usersDirectory, password)
 	if err != nil {
@@ -36,8 +35,7 @@ func Open(vaultPath, username, usersDirectory string) Vault {
 
 func OpenWithPassword(vaultPath, username, usersDirectory string, password []byte) (Vault, error) {
 	if username == "" {
-		secrets, err := storage.Read(vaultPath, password)
-		return Vault{Secrets: secrets, path: vaultPath, password: password}, err
+		return Vault{}, fmt.Errorf("A username is required")
 	}
 	if usersDirectory == "" {
 		usersDirectory = path.UsersDirectory()
@@ -54,11 +52,7 @@ func OpenWithPassword(vaultPath, username, usersDirectory string, password []byt
 }
 
 func (vault Vault) Write(secrets []secret.Secret) error {
-	if vault.privateKey != nil {
-		return storage.WriteForUser(vault.path, vault.privateKey, secrets)
-	}
-	storage.Write(vault.path, vault.password, secrets)
-	return nil
+	return storage.WriteForUser(vault.path, vault.privateKey, secrets)
 }
 
 func (vault Vault) PrivateKey() *ecdh.PrivateKey {

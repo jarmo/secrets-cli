@@ -13,12 +13,11 @@ type Edit struct {
   Id uuid.UUID
   VaultPath string
   VaultAlias string
-  User string
   UsersDirectory string
 }
 
 func (command Edit) Execute() {
-  openedVault := vaultfile.Open(vaultfile.Path(command.VaultAlias, command.VaultPath), command.User, command.UsersDirectory)
+  openedVault := vaultfile.Open(vaultfile.Path(command.VaultAlias, command.VaultPath), command.UsersDirectory)
   newName := input.Ask(fmt.Sprintf("Enter new name: "))
   newValue := input.AskMultiline("Enter new value:\n")
   editedSecret, newSecrets, err := vault.Edit(openedVault.Secrets, command.Id, newName, newValue)

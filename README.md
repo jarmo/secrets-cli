@@ -23,24 +23,24 @@ secrets user-activate alice
 Now create a vault for Alice:
 
 ```sh
-secrets initialize --path /path/to/production.json --alias production --user alice
+secrets initialize --path /path/to/production.json --alias production
 ```
 
-`initialize` creates an encrypted vault using Alice's public key without asking for her password. An administrator can create the vault on her behalf without receiving access to it. Alice must have activated her account first. Only her account can unlock the new vault; there is no separate vault password.
+Enter `alice` when prompted for the vault owner username. `initialize` creates an encrypted vault using Alice's public key without asking for her password. An administrator can create the vault on her behalf without receiving access to it. Alice must have activated her account first. Only her account can unlock the new vault; there is no separate vault password.
 
-Add and list secrets:
+Add and list secrets. When prompted, enter your username and personal password:
 
 ```sh
-secrets add "my secret" --alias production --user alice
-secrets list --alias production --user alice
-secrets list "secret" --alias production --user alice
+secrets add "my secret" --alias production
+secrets list --alias production
+secrets list "secret" --alias production
 ```
 
 Use the secret ID returned by `list` to edit or delete it:
 
 ```sh
-secrets edit SECRET_ID --alias production --user alice
-secrets delete SECRET_ID --alias production --user alice
+secrets edit SECRET_ID --alias production
+secrets delete SECRET_ID --alias production
 ```
 
 Secret values can span multiple lines. Finish input with Ctrl+D on Linux/macOS or Ctrl+Z on Windows.
@@ -52,30 +52,30 @@ Create and activate additional users in the same way. Once Bob has activated his
 ```sh
 secrets user-create bob
 secrets user-activate bob
-secrets user-add bob --alias production --user alice
+secrets user-add bob --alias production
 ```
 
-Bob can then access the same vault with his own password:
+For `user-add bob`, Alice enters her own username and password when prompted. Bob can then access the same vault by entering his own username and password:
 
 ```sh
-secrets list --alias production --user bob
+secrets list --alias production
 ```
 
 Manage access and account passwords:
 
 ```sh
-secrets user-list --alias production --user alice
-secrets user-remove bob --alias production --user alice
+secrets user-list --alias production
+secrets user-remove bob --alias production
 secrets user-password-change alice
 ```
 
 `user-remove` revokes access to that vault but leaves Bob's account intact. To revoke a user from all configured vaults and delete the account:
 
 ```sh
-secrets user-destroy bob --user alice
+secrets user-destroy bob
 ```
 
-The acting user must be able to access the configured vaults. All vaults involving Bob must be present in the CLI configuration before destroying his account. Revocation rotates affected vault keys, but older backups remain decryptable with credentials valid when they were created.
+For `user-list`, `user-remove` and `user-destroy`, enter the acting user's username and password when prompted. Positional usernames still identify the target account. The acting user must be able to access the configured vaults. All vaults involving Bob must be present in the CLI configuration before destroying his account. Revocation rotates affected vault keys, but older backups remain decryptable with credentials valid when they were created.
 
 ## Vaults and configuration
 
@@ -98,27 +98,9 @@ Vault files can be backed up or synchronized using your preferred tools. Back up
 
 Run `secrets --help` for the full command and option reference. Check the installed version with `secrets --version`. Release builds use the Git tag; development builds show a commit identifier (and `-dirty` for uncommitted changes).
 
-## Migrating legacy vaults
+## Legacy vaults
 
-Version 7.x can convert older password-only vaults to user-based access. **Migrate every legacy vault before upgrading to the next major version**, which will remove legacy vault support. Adding the first user with `secrets user-add` converts that vault and retires its original vault password. A normal write may update the storage format without retiring password-based access, so it is not a substitute for `user-add`.
-
-Before migrating, make secure backups of **all vault files**, `~/.config/secrets/config.json`, and `~/.config/secrets/users/` (or their `XDG_CONFIG_HOME` equivalents). Keep the old vault passwords needed to restore pre-migration backups.
-
-```sh
-# Skip these if alice already has an activated account.
-secrets user-create alice
-secrets user-activate alice
-
-# Replace these with ALL legacy vault aliases in your config.json.
-for alias in production personal staging; do
-  secrets user-add alice --alias "$alias" || break
-  secrets user-list --alias "$alias" --user alice || break
-done
-```
-
-Each `user-add` prompts for that vault's **old vault password**; each `user-list` prompts for Alice's **user password** and verifies that the converted vault can be unlocked. Include only legacy vaults in the loop. For vaults not configured with an alias, repeat the commands using `--path /path/to/vault.json` instead. If any conversion or verification fails, resolve it before upgrading. For additional users, activate their accounts and grant access with `secrets user-add bob --alias production --user alice` (using Alice’s account password).
-
-**Back up the migrated vault files and user-account data again after verification**, along with the configuration. Keep the pre-migration backups until you are confident recovery works, and protect both backup sets: the original backups still use the legacy format and will not be readable by the next major version.
+Legacy password-only vaults are no longer supported. If you still use them, stay on the latest [secrets-cli 7.x](https://github.com/jarmo/secrets-cli/releases) and [secrets-web 2.x](https://github.com/jarmo/secrets-web/releases). Back up and migrate all legacy vaults to user-only access with CLI 7.x before upgrading to CLI 8.x or web 3.x. See the [7.x migration guide](https://github.com/jarmo/secrets-cli/blob/v7.1.1/README.md#migrating-legacy-vaults). Existing user-only version-2 vaults do not need migration.
 
 ## Shell completion
 

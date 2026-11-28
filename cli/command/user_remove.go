@@ -5,7 +5,6 @@ import (
 	"os"
 
 	"github.com/jarmo/secrets-cli/v7/cli/vaultfile"
-	"github.com/jarmo/secrets-cli/v7/input"
 	"github.com/jarmo/secrets-cli/v7/storage/path"
 	"github.com/jarmo/secrets/storage"
 )
@@ -15,7 +14,6 @@ type UserRemove struct {
 	VaultAlias       string
 	VaultPath        string
 	UsersDirectory string
-	User           string
 }
 
 func (command UserRemove) Execute() {
@@ -24,13 +22,8 @@ func (command UserRemove) Execute() {
 		directory = path.UsersDirectory()
 	}
 	vaultPath := vaultfile.Path(command.VaultAlias, command.VaultPath)
-	var err error
-	if command.User != "" {
-		openedVault := vaultfile.Open(vaultPath, command.User, directory)
-		err = storage.RemoveUserForUser(vaultPath, directory, command.Username, openedVault.PrivateKey())
-	} else {
-		err = storage.RemoveUser(vaultPath, directory, command.Username, input.AskVaultPassword())
-	}
+	openedVault := vaultfile.Open(vaultPath, directory)
+	err := storage.RemoveUserForUser(vaultPath, directory, command.Username, openedVault.PrivateKey())
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)

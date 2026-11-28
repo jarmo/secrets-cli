@@ -37,6 +37,23 @@ func AskMultiline(message string) string {
   return replaceUnprintableCharacters(strings.Join(value, "\n"))
 }
 
+// AskUsername reads a visible username and rejects empty input before authentication.
+func AskUsername(message string) (string, error) {
+  username := strings.TrimSpace(Ask(message))
+  if username == "" {
+    return "", fmt.Errorf("A username is required")
+  }
+  return username, nil
+}
+
+func AskCredentials() (string, []byte, error) {
+  username, err := AskUsername("Enter username: ")
+  if err != nil {
+    return "", nil, err
+  }
+  return username, AskPassword("Enter user password: "), nil
+}
+
 func AskPassword(message string) []byte {
   fmt.Print(message)
   password, err := term.ReadPassword(int(syscall.Stdin))
@@ -46,10 +63,6 @@ func AskPassword(message string) []byte {
   fmt.Println()
 
   return password
-}
-
-func AskVaultPassword() []byte {
-  return AskPassword("Enter vault password: ")
 }
 
 func replaceUnprintableCharacters(s string) string {

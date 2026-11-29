@@ -9,7 +9,6 @@ import (
 
 	"github.com/jarmo/secrets/crypto"
 	"github.com/jarmo/secrets/user"
-	"github.com/jarmo/secrets/secret"
 	"github.com/jarmo/secrets/storage"
 )
 
@@ -30,7 +29,7 @@ func TestOpenWithUserCredentialsReadsAndWrites(t *testing.T) {
 	if err != nil || openedVault.PrivateKey() == nil {
 		t.Fatalf("User cannot open vault: %v", err)
 	}
-	if err := openedVault.Write([]secret.Secret{secret.New("service", "token")}); err != nil {
+	if _, err := storage.AddSecret(vaultPath, openedVault.PrivateKey(), "service", "token"); err != nil {
 		t.Fatal(err)
 	}
 	openedAgain, err := OpenWithPassword(vaultPath, "alice", directory, []byte("alice-password"))

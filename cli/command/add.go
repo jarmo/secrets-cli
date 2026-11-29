@@ -3,7 +3,7 @@ package command
 import (
   "fmt"
   "os"
-  "github.com/jarmo/secrets/vault"
+  "github.com/jarmo/secrets/storage"
   "github.com/jarmo/secrets-cli/v7/cli/vaultfile"
   "github.com/jarmo/secrets-cli/v7/input"
 )
@@ -16,11 +16,12 @@ type Add struct {
 }
 
 func (command Add) Execute() {
-  openedVault := vaultfile.Open(vaultfile.Path(command.VaultName, command.VaultPath), command.UsersDirectory)
+  vaultPath := vaultfile.Path(command.VaultName, command.VaultPath)
+  privateKey := vaultfile.Authorize(vaultPath, command.UsersDirectory)
   secretName := command.Name
   secretValue := input.AskMultiline(fmt.Sprintf("Enter value for '%s':\n", command.Name))
-  newSecret, newSecrets := vault.Add(openedVault.Secrets, secretName, secretValue)
-  if err := openedVault.Write(newSecrets); err != nil {
+  newSecret, err := storage.AddSecret(vaultPath, privateKey, secretName, secretValue)
+  if err != nil {
     fmt.Fprintln(os.Stderr, err)
     os.Exit(1)
   }

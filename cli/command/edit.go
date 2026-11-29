@@ -4,7 +4,7 @@ import (
   "fmt"
   "os"
   "github.com/satori/go.uuid"
-  "github.com/jarmo/secrets/vault"
+  "github.com/jarmo/secrets/storage"
   "github.com/jarmo/secrets-cli/v7/input"
   "github.com/jarmo/secrets-cli/v7/cli/vaultfile"
 )
@@ -17,19 +17,15 @@ type Edit struct {
 }
 
 func (command Edit) Execute() {
-  openedVault := vaultfile.Open(vaultfile.Path(command.VaultName, command.VaultPath), command.UsersDirectory)
+  vaultPath := vaultfile.Path(command.VaultName, command.VaultPath)
+  privateKey := vaultfile.Authorize(vaultPath, command.UsersDirectory)
   newName := input.Ask(fmt.Sprintf("Enter new name: "))
   newValue := input.AskMultiline("Enter new value:\n")
-  editedSecret, newSecrets, err := vault.Edit(openedVault.Secrets, command.Id, newName, newValue)
+  editedSecret, err := storage.EditSecret(vaultPath, privateKey, command.Id, newName, newValue)
   if err != nil {
-    fmt.Println(err)
+    fmt.Fprintln(os.Stderr, err)
     os.Exit(1)
-  } else {
-    if err := openedVault.Write(newSecrets); err != nil {
-      fmt.Fprintln(os.Stderr, err)
-      os.Exit(1)
-    }
-    fmt.Printf("Edited: %s (%s)\n", editedSecret.Name, editedSecret.Id)
   }
+  fmt.Printf("Edited: %s (%s)\n", editedSecret.Name, editedSecret.Id)
 }
 

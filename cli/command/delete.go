@@ -4,7 +4,7 @@ import (
   "fmt"
   "os"
   "github.com/satori/go.uuid"
-  "github.com/jarmo/secrets/vault"
+  "github.com/jarmo/secrets/storage"
   "github.com/jarmo/secrets-cli/v7/cli/vaultfile"
 )
 
@@ -16,17 +16,13 @@ type Delete struct {
 }
 
 func (command Delete) Execute() {
-  openedVault := vaultfile.Open(vaultfile.Path(command.VaultName, command.VaultPath), command.UsersDirectory)
-  deletedSecret, newSecrets, err := vault.Delete(openedVault.Secrets, command.Id)
+  vaultPath := vaultfile.Path(command.VaultName, command.VaultPath)
+  privateKey := vaultfile.Authorize(vaultPath, command.UsersDirectory)
+  deletedSecret, err := storage.DeleteSecret(vaultPath, privateKey, command.Id)
   if err != nil {
-    fmt.Println(err)
+    fmt.Fprintln(os.Stderr, err)
     os.Exit(1)
-  } else {
-    if err := openedVault.Write(newSecrets); err != nil {
-      fmt.Fprintln(os.Stderr, err)
-      os.Exit(1)
-    }
-    fmt.Printf("Deleted: %s (%s)\n", deletedSecret.Name, deletedSecret.Id)
   }
+  fmt.Printf("Deleted: %s (%s)\n", deletedSecret.Name, deletedSecret.Id)
 }
 

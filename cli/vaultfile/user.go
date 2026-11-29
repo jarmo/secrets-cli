@@ -14,18 +14,12 @@ import (
 
 type Vault struct {
 	Secrets    []secret.Secret
-	path       string
 	privateKey *ecdh.PrivateKey
 }
 
 func Open(vaultPath, usersDirectory string) Vault {
-	username, password, err := input.AskCredentials()
-	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
-	}
-	defer clearPassword(password)
-	vault, err := OpenWithPassword(vaultPath, username, usersDirectory, password)
+	privateKey := askUserKey(usersDirectory)
+	vault, err := openWithKey(vaultPath, privateKey)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
@@ -33,27 +27,59 @@ func Open(vaultPath, usersDirectory string) Vault {
 	return vault
 }
 
+// Authorize verifies vault membership without loading a snapshot of its secrets.
+// Mutations authenticate the latest ciphertext again while holding the lock.
+func Authorize(vaultPath, usersDirectory string) *ecdh.PrivateKey {
+	privateKey := askUserKey(usersDirectory)
+	if err := storage.CanAccessForUser(vaultPath, privateKey); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	return privateKey
+}
+
+func askUserKey(usersDirectory string) *ecdh.PrivateKey {
+	username, password, err := input.AskCredentials()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	defer clearPassword(password)
+	privateKey, err := authenticate(username, usersDirectory, password)
+	if err != nil {
+		clearPassword(password)
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	return privateKey
+}
+
 func OpenWithPassword(vaultPath, username, usersDirectory string, password []byte) (Vault, error) {
+	privateKey, err := authenticate(username, usersDirectory, password)
+	if err != nil {
+		return Vault{}, err
+	}
+	return openWithKey(vaultPath, privateKey)
+}
+
+func authenticate(username, usersDirectory string, password []byte) (*ecdh.PrivateKey, error) {
 	if username == "" {
-		return Vault{}, fmt.Errorf("A username is required")
+		return nil, fmt.Errorf("A username is required")
 	}
 	usersDirectory, err := path.UsersDirectory(usersDirectory)
 	if err != nil {
-		return Vault{}, err
+		return nil, err
 	}
 	_, privateKey, err := user.Authenticate(usersDirectory, username, password)
-	if err != nil {
-		return Vault{}, err
-	}
+	return privateKey, err
+}
+
+func openWithKey(vaultPath string, privateKey *ecdh.PrivateKey) (Vault, error) {
 	secrets, err := storage.ReadForUser(vaultPath, privateKey)
 	if err != nil {
 		return Vault{}, err
 	}
-	return Vault{Secrets: secrets, path: vaultPath, privateKey: privateKey}, nil
-}
-
-func (vault Vault) Write(secrets []secret.Secret) error {
-	return storage.WriteForUser(vault.path, vault.privateKey, secrets)
+	return Vault{Secrets: secrets, privateKey: privateKey}, nil
 }
 
 func (vault Vault) PrivateKey() *ecdh.PrivateKey {

@@ -15,7 +15,7 @@ func TestShellCompletions(t *testing.T) {
 	stub := `#!/bin/sh
 if [ "$1" = __complete ]; then
   case "$2" in
-    aliases) printf 'development\nproduction\n' ;;
+    vaults) printf 'development\nproduction\n' ;;
     users) printf 'alice\nbob\n' ;;
     pending) printf 'charlie\n' ;;
   esac
@@ -40,36 +40,36 @@ fi
 	}{
 		{"command names", "secrets ''", "user-add", "alice"},
 		{"global version", "secrets ''", "--version", "alice"},
-		{"list options", "secrets list ''", "--alias", "alice"},
-		{"list options after filter", "secrets list search ''", "--alias", "alice"},
-		{"add options after name", "secrets add secret ''", "--alias", "alice"},
-		{"edit options after ID", "secrets edit id ''", "--alias", "alice"},
-		{"delete options after ID", "secrets delete id ''", "--alias", "alice"},
+		{"list options", "secrets list ''", "--vault", "alice"},
+		{"list options after filter", "secrets list search ''", "--vault", "alice"},
+		{"add options after name", "secrets add secret ''", "--vault", "alice"},
+		{"edit options after ID", "secrets edit id ''", "--vault", "alice"},
+		{"delete options after ID", "secrets delete id ''", "--vault", "alice"},
 		{"initialize options", "secrets initialize ''", "--path", "--user"},
 		{"user-create options after username", "secrets user-create new ''", "--users-dir", "alice"},
 		{"user-activate pending username", "secrets user-activate ''", "charlie", "--users-dir"},
 		{"user-activate options after username", "secrets user-activate charlie ''", "--users-dir", "alice"},
-		{"user-add username", "secrets user-add ''", "alice", "--alias"},
-		{"user-add options after username", "secrets user-add bob ''", "--alias", "alice"},
-		{"user-list options", "secrets user-list ''", "--alias", "alice"},
-		{"user-remove username", "secrets user-remove ''", "alice", "--alias"},
-		{"user-remove options after username", "secrets user-remove bob ''", "--alias", "alice"},
+		{"user-add username", "secrets user-add ''", "alice", "--vault"},
+		{"user-add options after username", "secrets user-add bob ''", "--vault", "alice"},
+		{"user-list options", "secrets user-list ''", "--vault", "alice"},
+		{"user-remove username", "secrets user-remove ''", "alice", "--vault"},
+		{"user-remove options after username", "secrets user-remove bob ''", "--vault", "alice"},
 		{"user-destroy username", "secrets user-destroy ''", "alice", "--user"},
 		{"user-destroy options after username", "secrets user-destroy bob ''", "--users-dir", "--user"},
 		{"user-password-change username", "secrets user-password-change ''", "alice", "--users-dir"},
 		{"user-password-change options after username", "secrets user-password-change bob ''", "--users-dir", "alice"},
-		{"completion shells", "secrets completion ''", "zsh", "--alias"},
-		{"user-add after alias option", "secrets user-add --alias production ''", "alice", "--alias"},
-		{"user-add after inline alias", "secrets user-add --alias=production ''", "alice", "--alias"},
-		{"user-remove after path option", "secrets user-remove --path vault.json ''", "alice", "--alias"},
+		{"completion shells", "secrets completion ''", "zsh", "--vault"},
+		{"user-add after vault option", "secrets user-add --vault production ''", "alice", "--vault"},
+		{"user-add after inline vault", "secrets user-add --vault=production ''", "alice", "--vault"},
+		{"user-remove after path option", "secrets user-remove --path vault.json ''", "alice", "--vault"},
 		{"user-destroy after users directory", "secrets user-destroy --users-dir directory ''", "bob", "--user"},
 		{"user-password-change after users directory", "secrets user-password-change --users-dir directory ''", "alice", "--users-dir"},
 		{"user-activate after users directory", "secrets user-activate --users-dir directory ''", "charlie", "--users-dir"},
-		{"completion after username and alias", "secrets user-add --alias production bob ''", "--alias", "alice"},
-		{"alias option value", "secrets list --alias ''", "production", "alice"},
-		{"list options omit acting user", "secrets list ''", "--alias", "--user"},
-		{"list option after inline path", "secrets list --path=vault.json ''", "--alias", "alice"},
-		{"user-add options omit acting user", "secrets user-add bob ''", "--alias", "--user"},
+		{"completion after username and vault", "secrets user-add --vault production bob ''", "--vault", "alice"},
+		{"vault option value", "secrets list --vault ''", "production", "alice"},
+		{"list options omit acting user", "secrets list ''", "--vault", "--user"},
+		{"list option after inline path", "secrets list --path=vault.json ''", "--vault", "alice"},
+		{"user-add options omit acting user", "secrets user-add bob ''", "--vault", "--user"},
 	}
 
 	for _, shell := range []string{"bash", "zsh"} {

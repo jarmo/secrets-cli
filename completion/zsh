@@ -17,15 +17,15 @@
     case "${words[i]}" in
       --users-dir=*) users_dir="${words[i]#--users-dir=}" ;;
       --users-dir) if (( i+1 < CURRENT )); then ((i++)); users_dir="${words[i]}"; fi ;;
-      --alias|--path) ((i++)) ;;
+      --vault|--path) ((i++)) ;;
       -*) ;;
       *) ((positional_count+=1)) ;;
     esac
   done
 
   case "$previous" in
-    --alias)
-      choices=( "${(@f)$(command secrets __complete aliases)}" )
+    --vault)
+      choices=( "${(@f)$(command secrets __complete vaults)}" )
       (( ${#choices[@]} )) && compadd -- "${choices[@]}"
       return ;;
     --path) _files; return ;;
@@ -33,10 +33,10 @@
   esac
 
   case "$current" in
-    --alias=*)
-      compset -P '--alias='
-      choices=( "${(@f)$(command secrets __complete aliases)}" )
-      (( ${#choices[@]} )) && compadd -P '--alias=' -- "${choices[@]}"
+    --vault=*)
+      compset -P '--vault='
+      choices=( "${(@f)$(command secrets __complete vaults)}" )
+      (( ${#choices[@]} )) && compadd -P '--vault=' -- "${choices[@]}"
       return ;;
     --path=*) compset -P '--path='; _files -P '--path='; return ;;
     --users-dir=*) compset -P '--users-dir='; _files -/ -P '--users-dir='; return ;;
@@ -52,7 +52,7 @@
   if [[ "$current" == -* ]] || { [[ -z "$current" && "$positional_expected" == false ]]; }; then
     case "$subcommand" in
       list|add|edit|delete|user-add|user-list|user-remove|initialize)
-        options=(--alias --path --users-dir --help -h) ;;
+        options=(--vault --path --users-dir --help -h) ;;
       user-destroy) options=(--users-dir --help -h) ;;
       user-create|user-activate|user-password-change)
         options=(--users-dir --help -h) ;;

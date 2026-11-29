@@ -6,7 +6,7 @@ import (
 )
 
 func TestCommandsRejectRemovedUserFlag(t *testing.T) {
-  for _, args := range [][]string{{"list"}, {"add", "name"}, {"edit", "id"}, {"delete", "id"}, {"initialize", "--path", "vault.json", "--alias", "personal"}, {"user-add", "bob"}, {"user-list"}, {"user-remove", "bob"}, {"user-destroy", "bob"}} {
+  for _, args := range [][]string{{"list"}, {"add", "name"}, {"edit", "id"}, {"delete", "id"}, {"initialize", "--vault", "personal"}, {"user-add", "bob"}, {"user-list"}, {"user-remove", "bob"}, {"user-destroy", "bob"}} {
     parser := &docopt.Parser{HelpHandler: docopt.NoHelpHandler}
     if _, err := parseArguments(parser, version, args); err != nil {
       t.Errorf("Rejected command without --user: %v: %v", args, err)
@@ -16,6 +16,21 @@ func TestCommandsRejectRemovedUserFlag(t *testing.T) {
       if _, err := parseArguments(parser, version, withUser); err == nil {
         t.Errorf("Accepted removed flag: %v", withUser)
       }
+    }
+  }
+}
+
+func TestVaultSelectionRejectsObsoleteAndConflictingOptions(t *testing.T) {
+  for _, args := range [][]string{
+    {"list", "--alias", "production"},
+    {"list", "--vaults-dir", "/tmp"},
+    {"list", "--vault", "production", "--path", "vault.json"},
+    {"initialize", "--vault", "production", "--path", "vault.json"},
+    {"initialize"},
+  } {
+    parser := &docopt.Parser{HelpHandler: docopt.NoHelpHandler}
+    if _, err := parseArguments(parser, version, args); err == nil {
+      t.Errorf("Accepted invalid arguments: %v", args)
     }
   }
 }

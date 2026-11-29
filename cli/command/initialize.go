@@ -11,7 +11,7 @@ import (
 
 type Initialize struct {
   VaultPath string
-  VaultAlias string
+  VaultName string
   UsersDirectory string
 }
 
@@ -20,17 +20,25 @@ func (command Initialize) Execute() {
   if directory == "" {
     directory = path.UsersDirectory()
   }
+  vaultPath := command.VaultPath
+  if vaultPath == "" {
+    var err error
+    vaultPath, err = path.NewVaultPath(command.VaultName)
+    if err != nil {
+      fmt.Fprintln(os.Stderr, err)
+      os.Exit(1)
+    }
+  }
   username, err := input.AskUsername("Enter vault owner username: ")
   if err != nil {
     fmt.Fprintln(os.Stderr, err)
     os.Exit(1)
   }
-  if err := initializeVault(command.VaultPath, directory, username); err != nil {
+  if err := initializeVault(vaultPath, directory, username); err != nil {
     fmt.Fprintln(os.Stderr, err)
     os.Exit(1)
   }
-  configurationPath := path.Store(command.VaultPath, command.VaultAlias)
-  fmt.Println(fmt.Sprintf("Vault successfully created and configured at %s!", configurationPath))
+  fmt.Printf("Vault successfully created at %s!\n", vaultPath)
 }
 
 func initializeVault(vaultPath, usersDirectory, username string) error {

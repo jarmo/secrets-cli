@@ -42,17 +42,9 @@ func (command UserDestroy) destroy(username string, password []byte) error {
 	if err != nil {
 		return err
 	}
-	aliases, err := path.Aliases()
+	vaultPaths, err := path.VaultPaths()
 	if err != nil {
 		return err
-	}
-	vaultPaths := make([]string, 0, len(aliases))
-	for _, alias := range aliases {
-		vaultPath, err := path.Get(alias)
-		if err != nil {
-			return err
-		}
-		vaultPaths = append(vaultPaths, vaultPath)
 	}
 	return storage.DestroyUser(vaultPaths, directory, command.Username, privateKey)
 }

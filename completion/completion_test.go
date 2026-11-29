@@ -16,7 +16,7 @@ func TestScripts(t *testing.T) {
 		if err := Script(&output, shell); err != nil {
 			t.Fatal(err)
 		}
-		if !strings.Contains(output.String(), "secrets __complete aliases") || !strings.Contains(output.String(), "user-password-change") {
+		if !strings.Contains(output.String(), "secrets __complete vaults") || !strings.Contains(output.String(), "user-password-change") {
 			t.Fatalf("Incomplete %s script", shell)
 		}
 	}
@@ -25,21 +25,26 @@ func TestScripts(t *testing.T) {
 	}
 }
 
-func TestAliasCandidates(t *testing.T) {
+func TestVaultNameCandidates(t *testing.T) {
 	configurationRoot := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", configurationRoot)
 	configurationDirectory := filepath.Join(configurationRoot, "secrets")
 	if err := os.MkdirAll(configurationDirectory, 0700); err != nil {
 		t.Fatal(err)
 	}
-	configuration := `[{"Path":"/tmp/z","Alias":"zeta"},{"Path":"/tmp/a","Alias":"alpha"}]`
-	if err := os.WriteFile(filepath.Join(configurationDirectory, "config.json"), []byte(configuration), 0600); err != nil {
+	vaultsDirectory := filepath.Join(configurationDirectory, "vaults")
+	if err := os.Mkdir(vaultsDirectory, 0700); err != nil {
 		t.Fatal(err)
 	}
+	for _, filename := range []string{"zeta.json", "alpha.json", ".hidden.json", "alpha.json.lock"} {
+		if err := os.WriteFile(filepath.Join(vaultsDirectory, filename), nil, 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
 	var output bytes.Buffer
-	Candidates(&output, "aliases", "")
+	Candidates(&output, "vaults", "")
 	if output.String() != "alpha\nzeta\n" {
-		t.Fatalf("Unexpected aliases: %q", output.String())
+		t.Fatalf("Unexpected vaults: %q", output.String())
 	}
 }
 

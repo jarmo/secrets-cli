@@ -11,7 +11,7 @@ import (
 
 type UserRemove struct {
 	Username         string
-	VaultAlias       string
+	VaultName       string
 	VaultPath        string
 	UsersDirectory string
 }
@@ -21,7 +21,7 @@ func (command UserRemove) Execute() {
 	if directory == "" {
 		directory = path.UsersDirectory()
 	}
-	vaultPath := vaultfile.Path(command.VaultAlias, command.VaultPath)
+	vaultPath := vaultfile.Path(command.VaultName, command.VaultPath)
 	openedVault := vaultfile.Open(vaultPath, directory)
 	err := storage.RemoveUserForUser(vaultPath, directory, command.Username, openedVault.PrivateKey())
 	if err != nil {

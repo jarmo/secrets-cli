@@ -20,20 +20,32 @@ func TestUserDestroyRevokesConfiguredVaults(t *testing.T) {
 	}
 	alice, aliceKey, _ := user.Authenticate(directory, "alice", []byte("alice-password"))
 	bob, bobKey, _ := user.Authenticate(directory, "bob", []byte("bob-password"))
-	vaultPath := filepath.Join(t.TempDir(), "vault.json")
+	vaultPath, err := path.NewVaultPath("production")
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := storage.InitializeForUser(vaultPath, alice.Identity); err != nil {
 		t.Fatal(err)
 	}
 	if err := storage.AssociateUserForUser(vaultPath, aliceKey, bob.Identity); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.MkdirAll(filepath.Dir(path.UsersDirectory()), 0700); err != nil {
-		t.Fatal(err)
-	}
-	path.Store(vaultPath, "production")
 	command := UserDestroy{Username: "bob", UsersDirectory: directory}
 	if err := command.destroy("alice", []byte("wrong-password")); err == nil {
 		t.Fatal("Incorrect user password destroyed the account")
+	}
+	malformed := filepath.Join(filepath.Dir(vaultPath), "unexpected.json")
+	if err := os.WriteFile(malformed, []byte("invalid"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := command.destroy("alice", []byte("alice-password")); err == nil {
+		t.Fatal("Destroyed user despite malformed discovered vault")
+	}
+	if _, err := storage.ReadForUser(vaultPath, bobKey); err != nil {
+		t.Fatal("Revoked user before verifying all discovered vaults")
+	}
+	if err := os.Remove(malformed); err != nil {
+		t.Fatal(err)
 	}
 	if err := command.destroy("alice", []byte("alice-password")); err != nil {
 		t.Fatal(err)

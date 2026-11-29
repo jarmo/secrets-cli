@@ -29,8 +29,8 @@ func Script(output io.Writer, shell string) error {
 
 func Candidates(output io.Writer, kind, directory string) {
 	var candidates []string
-	if kind == "aliases" {
-		candidates, _ = path.Aliases()
+	if kind == "vaults" {
+		candidates, _ = path.VaultNames()
 	} else if kind == "users" || kind == "pending" {
 		if directory == "" {
 			directory = path.UsersDirectory()

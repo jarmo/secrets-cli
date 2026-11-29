@@ -16,8 +16,8 @@ func TestExecute_ListWithoutFilter(t *testing.T) {
       if parsedCommand.Filter != filter {
         t.Fatalf("Expected filter to be '%v' but was: '%v'", filter, parsedCommand.Filter)
       }
-      if parsedCommand.VaultAlias != "" {
-        t.Fatalf("Expected VaultAlias to be empty but was: '%v'", parsedCommand.VaultAlias)
+      if parsedCommand.VaultName != "" {
+        t.Fatalf("Expected VaultName to be empty but was: '%v'", parsedCommand.VaultName)
       }
       if parsedCommand.VaultPath != "" {
         t.Fatalf("Expected VaultPath to be empty but was: '%v'", parsedCommand.VaultPath)
@@ -36,8 +36,8 @@ func TestExecute_ListWithoutFilterAndWithCustomVaultPath(t *testing.T) {
       if parsedCommand.Filter != filter {
         t.Fatalf("Expected filter to be '%v' but was: '%v'", filter, parsedCommand.Filter)
       }
-      if parsedCommand.VaultAlias != "" {
-        t.Fatalf("Expected VaultAlias to be empty but was: '%v'", parsedCommand.VaultAlias)
+      if parsedCommand.VaultName != "" {
+        t.Fatalf("Expected VaultName to be empty but was: '%v'", parsedCommand.VaultName)
       }
       if parsedCommand.VaultPath != vaultPath {
         t.Fatalf("Expected VaultPath to be '%v' but was: '%v'", vaultPath, parsedCommand.VaultPath)
@@ -47,17 +47,17 @@ func TestExecute_ListWithoutFilterAndWithCustomVaultPath(t *testing.T) {
   }
 }
 
-func TestExecute_ListWithoutFilterAndWithVaultAlias(t *testing.T) {
+func TestExecute_ListWithoutFilterAndWithVaultName(t *testing.T) {
   filter := ""
-  vaultAlias := "foo-bar"
+  vaultName := "foo-bar"
 
-  switch parsedCommand := Command(version, []string{"list", "--alias", vaultAlias}).(type) {
+  switch parsedCommand := Command(version, []string{"list", "--vault", vaultName}).(type) {
     case command.List:
       if parsedCommand.Filter != filter {
         t.Fatalf("Expected filter to be '%v' but was: '%v'", filter, parsedCommand.Filter)
       }
-      if parsedCommand.VaultAlias != vaultAlias {
-        t.Fatalf("Expected VaultAlias to be '%v' but was: '%v'", vaultAlias, parsedCommand.VaultAlias)
+      if parsedCommand.VaultName != vaultName {
+        t.Fatalf("Expected VaultName to be '%v' but was: '%v'", vaultName, parsedCommand.VaultName)
       }
       if parsedCommand.VaultPath != "" {
         t.Fatalf("Expected VaultPath to be empty but was: '%v'", parsedCommand.VaultPath)
@@ -75,8 +75,8 @@ func TestExecute_ListWithFilter(t *testing.T) {
       if parsedCommand.Filter != filter {
         t.Fatalf("Expected filter to be '%v', but was '%v'", filter, parsedCommand.Filter)
       }
-      if parsedCommand.VaultAlias != "" {
-        t.Fatalf("Expected VaultAlias to be empty but was: '%v'", parsedCommand.VaultAlias)
+      if parsedCommand.VaultName != "" {
+        t.Fatalf("Expected VaultName to be empty but was: '%v'", parsedCommand.VaultName)
       }
       if parsedCommand.VaultPath != "" {
         t.Fatalf("Expected VaultPath to be empty but was: '%v'", parsedCommand.VaultPath)
@@ -95,8 +95,8 @@ func TestExecute_ListWithFilterAndWithCustomVaultPath(t *testing.T) {
       if parsedCommand.Filter != filter {
         t.Fatalf("Expected filter to be '%v', but was '%v'", filter, parsedCommand.Filter)
       }
-      if parsedCommand.VaultAlias != "" {
-        t.Fatalf("Expected VaultAlias to be empty but was: '%v'", parsedCommand.VaultAlias)
+      if parsedCommand.VaultName != "" {
+        t.Fatalf("Expected VaultName to be empty but was: '%v'", parsedCommand.VaultName)
       }
       if parsedCommand.VaultPath != vaultPath {
         t.Fatalf("Expected VaultPath to be '%v' but was: '%v'", vaultPath, parsedCommand.VaultPath)
@@ -106,17 +106,17 @@ func TestExecute_ListWithFilterAndWithCustomVaultPath(t *testing.T) {
   }
 }
 
-func TestExecute_ListWithFilterAndWithVaultAlias(t *testing.T) {
+func TestExecute_ListWithFilterAndWithVaultName(t *testing.T) {
   filter := "custom-filter"
-  vaultAlias := "foo-bar"
+  vaultName := "foo-bar"
 
-  switch parsedCommand := Command(version, []string{"list", filter, "--alias", vaultAlias}).(type) {
+  switch parsedCommand := Command(version, []string{"list", filter, "--vault", vaultName}).(type) {
     case command.List:
       if parsedCommand.Filter != filter {
         t.Fatalf("Expected filter to be '%v', but was '%v'", filter, parsedCommand.Filter)
       }
-      if parsedCommand.VaultAlias != vaultAlias {
-        t.Fatalf("Expected VaultAlias to be '%v' but was: '%v'", vaultAlias, parsedCommand.VaultAlias)
+      if parsedCommand.VaultName != vaultName {
+        t.Fatalf("Expected VaultName to be '%v' but was: '%v'", vaultName, parsedCommand.VaultName)
       }
       if parsedCommand.VaultPath != "" {
         t.Fatalf("Expected VaultPath to be empty but was: '%v'", parsedCommand.VaultPath)
@@ -134,8 +134,8 @@ func TestExecute_Add(t *testing.T) {
       if parsedCommand.Name != name {
         t.Fatalf("Expected name to be '%v', but was '%v'", name, parsedCommand.Name)
       }
-      if parsedCommand.VaultAlias != "" {
-        t.Fatalf("Expected VaultAlias to be empty but was: '%v'", parsedCommand.VaultAlias)
+      if parsedCommand.VaultName != "" {
+        t.Fatalf("Expected VaultName to be empty but was: '%v'", parsedCommand.VaultName)
       }
       if parsedCommand.VaultPath != "" {
         t.Fatalf("Expected VaultPath to be empty but was: '%v'", parsedCommand.VaultPath)
@@ -154,8 +154,8 @@ func TestExecute_AddWithCustomVaultPath(t *testing.T) {
       if parsedCommand.Name != name {
         t.Fatalf("Expected name to be '%v', but was '%v'", name, parsedCommand.Name)
       }
-      if parsedCommand.VaultAlias != "" {
-        t.Fatalf("Expected VaultAlias to be empty but was: '%v'", parsedCommand.VaultAlias)
+      if parsedCommand.VaultName != "" {
+        t.Fatalf("Expected VaultName to be empty but was: '%v'", parsedCommand.VaultName)
       }
       if parsedCommand.VaultPath != vaultPath {
         t.Fatalf("Expected VaultPath to be '%v' but was: '%v'", vaultPath, parsedCommand.VaultPath)
@@ -165,17 +165,17 @@ func TestExecute_AddWithCustomVaultPath(t *testing.T) {
   }
 }
 
-func TestExecute_AddWithVaultAlias(t *testing.T) {
+func TestExecute_AddWithVaultName(t *testing.T) {
   name := "custom-name"
-  vaultAlias := "foo-bar"
+  vaultName := "foo-bar"
 
-  switch parsedCommand := Command(version, []string{"add", name, "--alias", vaultAlias}).(type) {
+  switch parsedCommand := Command(version, []string{"add", name, "--vault", vaultName}).(type) {
     case command.Add:
       if parsedCommand.Name != name {
         t.Fatalf("Expected name to be '%v', but was '%v'", name, parsedCommand.Name)
       }
-      if parsedCommand.VaultAlias != vaultAlias {
-        t.Fatalf("Expected VaultAlias to be '%v' but was: '%v'", vaultAlias, parsedCommand.VaultAlias)
+      if parsedCommand.VaultName != vaultName {
+        t.Fatalf("Expected VaultName to be '%v' but was: '%v'", vaultName, parsedCommand.VaultName)
       }
       if parsedCommand.VaultPath != "" {
         t.Fatalf("Expected VaultPath to be empty but was: '%v'", parsedCommand.VaultPath)
@@ -193,8 +193,8 @@ func TestExecute_Edit(t *testing.T) {
       if parsedCommand.Id != id {
         t.Fatalf("Expected id to be '%v', but was '%v'", id, parsedCommand.Id)
       }
-      if parsedCommand.VaultAlias != "" {
-        t.Fatalf("Expected VaultAlias to be empty but was: '%v'", parsedCommand.VaultAlias)
+      if parsedCommand.VaultName != "" {
+        t.Fatalf("Expected VaultName to be empty but was: '%v'", parsedCommand.VaultName)
       }
       if parsedCommand.VaultPath != "" {
         t.Fatalf("Expected VaultPath to be empty but was: '%v'", parsedCommand.VaultPath)
@@ -213,8 +213,8 @@ func TestExecute_EditWithCustomVaultPath(t *testing.T) {
       if parsedCommand.Id != id {
         t.Fatalf("Expected id to be '%v', but was '%v'", id, parsedCommand.Id)
       }
-      if parsedCommand.VaultAlias != "" {
-        t.Fatalf("Expected VaultAlias to be empty but was: '%v'", parsedCommand.VaultAlias)
+      if parsedCommand.VaultName != "" {
+        t.Fatalf("Expected VaultName to be empty but was: '%v'", parsedCommand.VaultName)
       }
       if parsedCommand.VaultPath != vaultPath {
         t.Fatalf("Expected VaultPath to be '%v' but was: '%v'", vaultPath, parsedCommand.VaultPath)
@@ -224,17 +224,17 @@ func TestExecute_EditWithCustomVaultPath(t *testing.T) {
   }
 }
 
-func TestExecute_EditWithVaultAlias(t *testing.T) {
+func TestExecute_EditWithVaultName(t *testing.T) {
   id := uuid.NewV4()
-  vaultAlias := "foo-bar"
+  vaultName := "foo-bar"
 
-  switch parsedCommand := Command(version, []string{"edit", id.String(), "--alias", vaultAlias}).(type) {
+  switch parsedCommand := Command(version, []string{"edit", id.String(), "--vault", vaultName}).(type) {
     case command.Edit:
       if parsedCommand.Id != id {
         t.Fatalf("Expected id to be '%v', but was '%v'", id, parsedCommand.Id)
       }
-      if parsedCommand.VaultAlias != vaultAlias {
-        t.Fatalf("Expected VaultAlias to be '%v' but was: '%v'", vaultAlias, parsedCommand.VaultAlias)
+      if parsedCommand.VaultName != vaultName {
+        t.Fatalf("Expected VaultName to be '%v' but was: '%v'", vaultName, parsedCommand.VaultName)
       }
       if parsedCommand.VaultPath != "" {
         t.Fatalf("Expected VaultPath to be empty but was: '%v'", parsedCommand.VaultPath)
@@ -252,8 +252,8 @@ func TestExecute_Delete(t *testing.T) {
       if parsedCommand.Id != id {
         t.Fatalf("Expected id to be '%v', but was '%v'", id, parsedCommand.Id)
       }
-      if parsedCommand.VaultAlias != "" {
-        t.Fatalf("Expected VaultAlias to be empty but was: '%v'", parsedCommand.VaultAlias)
+      if parsedCommand.VaultName != "" {
+        t.Fatalf("Expected VaultName to be empty but was: '%v'", parsedCommand.VaultName)
       }
       if parsedCommand.VaultPath != "" {
         t.Fatalf("Expected VaultPath to be empty but was: '%v'", parsedCommand.VaultPath)
@@ -272,8 +272,8 @@ func TestExecute_DeleteWithCustomVaultPath(t *testing.T) {
       if parsedCommand.Id != id {
         t.Fatalf("Expected id to be '%v', but was '%v'", id, parsedCommand.Id)
       }
-      if parsedCommand.VaultAlias != "" {
-        t.Fatalf("Expected VaultAlias to be empty but was: '%v'", parsedCommand.VaultAlias)
+      if parsedCommand.VaultName != "" {
+        t.Fatalf("Expected VaultName to be empty but was: '%v'", parsedCommand.VaultName)
       }
       if parsedCommand.VaultPath != vaultPath {
         t.Fatalf("Expected VaultPath to be '%v' but was: '%v'", vaultPath, parsedCommand.VaultPath)
@@ -283,17 +283,17 @@ func TestExecute_DeleteWithCustomVaultPath(t *testing.T) {
   }
 }
 
-func TestExecute_DeleteWithVaultAlias(t *testing.T) {
+func TestExecute_DeleteWithVaultName(t *testing.T) {
   id := uuid.NewV4()
-  vaultAlias := "foo-bar"
+  vaultName := "foo-bar"
 
-  switch parsedCommand := Command(version, []string{"delete", id.String(), "--alias", vaultAlias}).(type) {
+  switch parsedCommand := Command(version, []string{"delete", id.String(), "--vault", vaultName}).(type) {
     case command.Delete:
       if parsedCommand.Id != id {
         t.Fatalf("Expected id to be '%v', but was '%v'", id, parsedCommand.Id)
       }
-      if parsedCommand.VaultAlias != vaultAlias {
-        t.Fatalf("Expected VaultAlias to be '%v' but was: '%v'", vaultAlias, parsedCommand.VaultAlias)
+      if parsedCommand.VaultName != vaultName {
+        t.Fatalf("Expected VaultName to be '%v' but was: '%v'", vaultName, parsedCommand.VaultName)
       }
       if parsedCommand.VaultPath != "" {
         t.Fatalf("Expected VaultPath to be empty but was: '%v'", parsedCommand.VaultPath)
@@ -315,22 +315,17 @@ func TestExecute_UserPasswordChange(t *testing.T) {
 }
 
 func TestExecute_Initialize(t *testing.T) {
-  vaultPath := "/foo/bar/baz"
-  vaultAlias := "foo-bar"
-
-  switch parsedCommand := Command(version, []string{"initialize", "--path", vaultPath, "--alias", vaultAlias, "--users-dir", "/tmp/users"}).(type) {
-    case command.Initialize:
-      if parsedCommand.VaultPath != vaultPath {
-        t.Fatalf("Expected vault path to be '%v', but was '%v'", vaultPath, parsedCommand.VaultPath)
-      }
-      if parsedCommand.VaultAlias != vaultAlias {
-        t.Fatalf("Expected VaultAlias to be '%v' but was: '%v'", vaultAlias, parsedCommand.VaultAlias)
-      }
-      if parsedCommand.UsersDirectory != "/tmp/users" {
-        t.Fatalf("Expected configured users directory during initialization: %+v", parsedCommand)
-      }
-    default:
-      t.Fatalf("Got unexpected command: %T", parsedCommand)
+  for _, args := range [][]string{{"--vault", "foo-bar"}, {"--path", "/foo/bar/baz"}} {
+    parsedCommand, ok := Command(version, append(append([]string{"initialize"}, args...), "--users-dir", "/tmp/users")).(command.Initialize)
+    if !ok || parsedCommand.UsersDirectory != "/tmp/users" {
+      t.Fatalf("Unexpected initialize command: %+v", parsedCommand)
+    }
+    if args[0] == "--vault" && (parsedCommand.VaultName != args[1] || parsedCommand.VaultPath != "") {
+      t.Fatalf("Unexpected named vault: %+v", parsedCommand)
+    }
+    if args[0] == "--path" && (parsedCommand.VaultPath != args[1] || parsedCommand.VaultName != "") {
+      t.Fatalf("Unexpected explicit path: %+v", parsedCommand)
+    }
   }
 }
 
@@ -360,25 +355,25 @@ func TestExecute_UserActivate(t *testing.T) {
 
 func TestExecute_UserAdd(t *testing.T) {
   parsedCommand, ok := Command(version, []string{"user-add", "bob"}).(command.UserAdd)
-  if !ok || parsedCommand.Username != "bob" || parsedCommand.VaultAlias != "" || parsedCommand.VaultPath != "" || parsedCommand.UsersDirectory != "" {
+  if !ok || parsedCommand.Username != "bob" || parsedCommand.VaultName != "" || parsedCommand.VaultPath != "" || parsedCommand.UsersDirectory != "" {
     t.Fatalf("Unexpected user-add command: %#v", parsedCommand)
   }
 
-  parsedCommand, ok = Command(version, []string{"user-add", "bob", "--alias", "production", "--users-dir", "/private/users"}).(command.UserAdd)
-  if !ok || parsedCommand.Username != "bob" || parsedCommand.VaultAlias != "production" || parsedCommand.VaultPath != "" || parsedCommand.UsersDirectory != "/private/users" {
+  parsedCommand, ok = Command(version, []string{"user-add", "bob", "--vault", "production", "--users-dir", "/private/users"}).(command.UserAdd)
+  if !ok || parsedCommand.Username != "bob" || parsedCommand.VaultName != "production" || parsedCommand.VaultPath != "" || parsedCommand.UsersDirectory != "/private/users" {
     t.Fatalf("Unexpected user-add options: %#v", parsedCommand)
   }
 
   parsedCommand, ok = Command(version, []string{"user-add", "bob", "--path", "/private/vault.json"}).(command.UserAdd)
-  if !ok || parsedCommand.VaultPath != "/private/vault.json" || parsedCommand.VaultAlias != "" {
+  if !ok || parsedCommand.VaultPath != "/private/vault.json" || parsedCommand.VaultName != "" {
     t.Fatalf("Unexpected user-add vault path: %#v", parsedCommand)
   }
 }
 
 func TestExecute_UserListAndRemove(t *testing.T) {
-  list := Command(version, []string{"user-list", "--alias", "production", "--users-dir", "/tmp/users"})
+  list := Command(version, []string{"user-list", "--vault", "production", "--users-dir", "/tmp/users"})
   listed, ok := list.(command.UserList)
-  if !ok || listed.VaultAlias != "production" || listed.UsersDirectory != "/tmp/users" {
+  if !ok || listed.VaultName != "production" || listed.UsersDirectory != "/tmp/users" {
     t.Fatalf("Unexpected user-list command: %+v", list)
   }
   remove := Command(version, []string{"user-remove", "bob", "--path", "/tmp/vault", "--users-dir", "/tmp/users"})
@@ -390,7 +385,7 @@ func TestExecute_UserListAndRemove(t *testing.T) {
 
 func TestParseUsersDirectoryForVaultCommands(t *testing.T) {
 	for _, args := range [][]string{
-		{"list", "--alias=production", "--users-dir=/tmp/users"},
+		{"list", "--vault=production", "--users-dir=/tmp/users"},
 		{"add", "example", "--users-dir=/tmp/users"},
 		{"edit", uuid.NewV4().String(), "--users-dir=/tmp/users"},
 		{"delete", uuid.NewV4().String(), "--users-dir=/tmp/users"},

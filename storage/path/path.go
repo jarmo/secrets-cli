@@ -7,16 +7,20 @@ import (
   "github.com/jarmo/secrets/user"
 )
 
-func Get(alias string) (string, error) {
-  if vaultPath, err := path.Get(configurationPath(), alias); err != nil {
+func Get(vault string) (string, error) {
+  if vaultPath, err := path.Get(configurationPath(), vault); err != nil {
     return "", err
   } else {
     return vaultPath, nil
   }
 }
 
-func Store(vaultPath string, vaultAlias string) string {
-  return path.Store(configurationPath(), vaultPath, vaultAlias)
+func NewVaultPath(name string) (string, error) {
+  return path.NewVaultPath(configurationPath(), name)
+}
+
+func VaultPaths() ([]string, error) {
+  return path.VaultPaths(configurationPath())
 }
 
 func configurationPath() string {
@@ -40,6 +44,6 @@ func UsersDirectory() string {
   return user.DefaultDirectory(filepath.Dir(configurationPath()))
 }
 
-func Aliases() ([]string, error) {
-  return path.Aliases(configurationPath())
+func VaultNames() ([]string, error) {
+  return path.VaultNames(configurationPath())
 }

@@ -17,7 +17,7 @@ func TestUsersDirectoryPrefersConfiguration(t *testing.T) {
     t.Fatalf("Unexpected default directory: %q", UsersDirectory())
   }
   configured := filepath.Join(t.TempDir(), "Dropbox", "users")
-  contents := `{"UsersDir":"` + filepath.ToSlash(configured) + `","Vaults":[]}`
+  contents := `{"UsersDir":"` + filepath.ToSlash(configured) + `"}`
   if err := os.WriteFile(filepath.Join(directory, "config.json"), []byte(contents), 0600); err != nil {
     t.Fatal(err)
   }

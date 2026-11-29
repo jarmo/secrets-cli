@@ -76,14 +76,15 @@ func TestInitializeExecuteUsesConfiguredUsersDirectory(t *testing.T) {
   if err := user.Register(directory, "alice", []byte("alice-password")); err != nil {
     t.Fatal(err)
   }
-  config, err := json.Marshal(map[string]interface{}{"UsersDir": directory, "Vaults": []interface{}{}})
+  vaultsDirectory := t.TempDir()
+  config, err := json.Marshal(map[string]string{"UsersDir": directory, "VaultsDir": vaultsDirectory})
   if err != nil {
     t.Fatal(err)
   }
   if err := os.WriteFile(filepath.Join(configDirectory, "config.json"), config, 0600); err != nil {
     t.Fatal(err)
   }
-  vaultPath := filepath.Join(t.TempDir(), "vault.json")
+  vaultPath := filepath.Join(vaultsDirectory, "personal.json")
   stdin, err := os.CreateTemp(t.TempDir(), "stdin")
   if err != nil {
     t.Fatal(err)
@@ -98,9 +99,12 @@ func TestInitializeExecuteUsesConfiguredUsersDirectory(t *testing.T) {
   previousStdin := os.Stdin
   os.Stdin = stdin
   defer func() { os.Stdin = previousStdin }()
-  Initialize{VaultPath: vaultPath, VaultAlias: "personal"}.Execute()
+  Initialize{VaultName: "personal"}.Execute()
   if configuredPath, err := path.Get("personal"); err != nil || configuredPath != vaultPath {
-    t.Fatalf("Vault alias was not configured: %q, %v", configuredPath, err)
+    t.Fatalf("Vault was not discovered: %q, %v", configuredPath, err)
+  }
+  if actual, err := os.ReadFile(filepath.Join(configDirectory, "config.json")); err != nil || string(actual) != string(config) {
+    t.Fatalf("Configuration changed: %q, %v", actual, err)
   }
   if path.UsersDirectory() != directory {
     t.Fatal("Configured users directory changed")

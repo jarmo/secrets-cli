@@ -23,7 +23,7 @@ secrets user-activate alice
 Now create a vault for Alice:
 
 ```sh
-secrets initialize --path /path/to/production.json --alias production
+secrets initialize --vault production
 ```
 
 Enter `alice` when prompted for the vault owner username. `initialize` creates an encrypted vault using Alice's public key without asking for her password. An administrator can create the vault on her behalf without receiving access to it. Alice must have activated her account first. Only her account can unlock the new vault; there is no separate vault password.
@@ -31,16 +31,16 @@ Enter `alice` when prompted for the vault owner username. `initialize` creates a
 Add and list secrets. When prompted, enter your username and personal password:
 
 ```sh
-secrets add "my secret" --alias production
-secrets list --alias production
-secrets list "secret" --alias production
+secrets add "my secret" --vault production
+secrets list --vault production
+secrets list "secret" --vault production
 ```
 
 Use the secret ID returned by `list` to edit or delete it:
 
 ```sh
-secrets edit SECRET_ID --alias production
-secrets delete SECRET_ID --alias production
+secrets edit SECRET_ID --vault production
+secrets delete SECRET_ID --vault production
 ```
 
 Secret values can span multiple lines. Finish input with Ctrl+D on Linux/macOS or Ctrl+Z on Windows.
@@ -52,51 +52,72 @@ Create and activate additional users in the same way. Once Bob has activated his
 ```sh
 secrets user-create bob
 secrets user-activate bob
-secrets user-add bob --alias production
+secrets user-add bob --vault production
 ```
 
 For `user-add bob`, Alice enters her own username and password when prompted. Bob can then access the same vault by entering his own username and password:
 
 ```sh
-secrets list --alias production
+secrets list --vault production
 ```
 
 Manage access and account passwords:
 
 ```sh
-secrets user-list --alias production
-secrets user-remove bob --alias production
+secrets user-list --vault production
+secrets user-remove bob --vault production
 secrets user-password-change alice
 ```
 
-`user-remove` revokes access to that vault but leaves Bob's account intact. To revoke a user from all configured vaults and delete the account:
+`user-remove` revokes access to that vault but leaves Bob's account intact. To revoke a user from all vaults in `VaultsDir` and delete the account:
 
 ```sh
 secrets user-destroy bob
 ```
 
-For `user-list`, `user-remove` and `user-destroy`, enter the acting user's username and password when prompted. Positional usernames still identify the target account. The acting user must be able to access the configured vaults. All vaults involving Bob must be present in the CLI configuration before destroying his account. Revocation rotates affected vault keys, but older backups remain decryptable with credentials valid when they were created.
+For `user-list`, `user-remove` and `user-destroy`, enter the acting user's username and password when prompted. Positional usernames still identify the target account. The acting user must be able to inspect every discovered vault. All active vaults involving Bob must be present directly in `VaultsDir` before destroying his account; vaults outside that directory (including those opened using `--path`), hidden vaults and nested vaults are not included. Stop concurrent vault creation, moves and access changes while destroying an account. Revocation rotates affected vault keys, but older backups remain decryptable with credentials valid when they were created.
 
 ## Vaults and configuration
 
-`--alias` selects a configured vault; `--path` selects a vault file directly. Each vault has its own set of authorized users.
+`--vault` selects a vault by its filename without the `.json` extension; `--path` selects a vault file directly. The options are mutually exclusive. Each vault has its own set of authorized users.
 
-By default, the CLI stores vault aliases in `~/.config/secrets/config.json` and users in `~/.config/secrets/users`, respecting `XDG_CONFIG_HOME`. To keep user accounts somewhere else (for example, in a synchronized Dropbox folder), set one global `UsersDir` in `config.json`:
+Configuration is optional and read-only. Both CLI and web use the following defaults, respecting `XDG_CONFIG_HOME`:
+
+| Setting | Default |
+| --- | --- |
+| Configuration | `~/.config/secrets/config.json` |
+| Vaults | `~/.config/secrets/vaults` |
+| User accounts | `~/.config/secrets/users` |
+
+Override either directory with an absolute path in `config.json`, for example:
 
 ```json
 {
-  "UsersDir": "/home/alice/Dropbox/secrets/users",
-  "Vaults": [
-    {"Path": "/home/alice/Dropbox/secrets/production.json", "Alias": "production"}
-  ]
+  "VaultsDir": "/home/alice/Dropbox/secrets/vaults",
+  "UsersDir": "/home/alice/Dropbox/secrets/users"
 }
 ```
 
-Use an absolute `UsersDir` path. The old JSON array of vault aliases remains supported and uses the default account directory. The CLI upgrades that format on its next configuration write; it does not rewrite configuration files merely to read them. The `--users-dir` flag overrides the configured directory for an individual command. Changing `UsersDir` does not move existing account files: copy or sync `users/` to the chosen location before using it. Update web to a version that understands the new format before changing a shared configuration file.
+Only these two case-sensitive properties are supported. Omitted or empty properties use their defaults. Create explicitly configured vault directories before use; the default vault directory is created automatically when initializing a named vault. The `--users-dir` flag overrides `UsersDir` for an individual command. Changing a configured directory does not move any existing files.
+
+Vaults are discovered automatically from regular, non-hidden `.json` files directly in `VaultsDir`. Names are case-sensitive and may contain ASCII letters, digits, hyphens, underscores and dots, but must not start with a dot. Symbolic links, subdirectories, lock files and other extensions are excluded. Keep only active vault files in this directory; store backups elsewhere. Renaming `production.json` to `company.json` changes its vault name to `company`. A newly synchronized vault appears automatically without editing the configuration.
+
+Use `--path` for exceptional access outside `VaultsDir`, for example `secrets list --path /mnt/backup/production.json`. Initialization with `--path` creates the file at the given location, without registering it or changing the configuration. To use a vault with both CLI and web, keep it directly in `VaultsDir` with a valid filename.
 
 Vault files can be backed up or synchronized using your preferred tools. Back up the user directory as well: without the users' encrypted identities and their passwords, encrypted vaults may become inaccessible.
 
 Run `secrets --help` for the full command and option reference. Check the installed version with `secrets --version`. Release builds use the Git tag; development builds show a commit identifier (and `-dirty` for uncommitted changes).
+
+## Migrating configuration from CLI 7.x / web 2.x
+
+CLI 8.x and web 3.x no longer support the array-based configuration or the object containing a `Vaults` array. The `--alias` flag has been replaced by `--vault`. Migrate before starting the new versions:
+
+1. Stop the web server and other vault writers (including synchronization during file moves). Back up `config.json`, all vault files and the user directory. If any vault still uses legacy password-based access, migrate it using CLI 7.x first (see below).
+2. Inspect every old `Path` and `Alias`. Choose one directory for all active vaults. If the vaults already share a directory and have suitable `.json` filenames, leave them where they are; otherwise move or copy them into the chosen directory. Resolve name collisions without overwriting any files, and rename files if you want the old aliases to remain their names. Keep any old copies outside the active directory and preserve their permissions.
+3. Replace the old configuration with the two-property object above, using the actual vault directory as `VaultsDir` and retaining the previous `UsersDir` (or omit it if the default is still correct). Do not retain the old `Vaults` array. Old configurations are rejected with an error rather than silently ignored.
+4. Upgrade CLI and web together. Check that all vaults are discoverable, that existing users can access their vaults, and that all active vaults are included before using `user-destroy`. Resume synchronization only after verifying the new layout. Update scripts and completion installations to use `--vault` instead of `--alias`.
+
+Already-migrated user-only version-2 vaults do not need re-encryption or a format conversion for this configuration change. If the old alias was `production` but the file was `company-secrets.json`, use `--vault company-secrets` and `/vaults/company-secrets`, or rename the file to `production.json` to retain the original name and URL.
 
 ## Legacy vaults
 
@@ -104,7 +125,7 @@ Legacy password-only vaults are no longer supported. If you still use them, stay
 
 ## Shell completion
 
-Generate completion scripts for Bash or Zsh. Completion suggests commands, options, configured vault aliases, and local usernames without unlocking vaults.
+Generate completion scripts for Bash or Zsh. Completion suggests commands, options, discovered vault names, and local usernames without unlocking vaults.
 
 **Bash:**
 

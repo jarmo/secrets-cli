@@ -9,12 +9,12 @@ import (
 type List struct {
   Filter string
   VaultPath string
-  VaultAlias string
+  VaultName string
   UsersDirectory string
 }
 
 func (command List) Execute() {
-  openedVault := vaultfile.Open(vaultfile.Path(command.VaultAlias, command.VaultPath), command.UsersDirectory)
+  openedVault := vaultfile.Open(vaultfile.Path(command.VaultName, command.VaultPath), command.UsersDirectory)
   for _, secret := range vault.List(openedVault.Secrets, command.Filter) {
     fmt.Println(secret)
   }

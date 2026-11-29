@@ -45,47 +45,47 @@ func createUsage() string {
 Usage:
   secrets (-h | --help)
   secrets (-v | --version)
-  secrets list [FILTER] [--users-dir=USERS_DIR] [--alias=VAULT_ALIAS | --path=VAULT_PATH]
-  secrets add NAME [--users-dir=USERS_DIR] [--alias=VAULT_ALIAS | --path=VAULT_PATH]
-  secrets edit ID [--users-dir=USERS_DIR] [--alias=VAULT_ALIAS | --path=VAULT_PATH]
-  secrets delete ID [--users-dir=USERS_DIR] [--alias=VAULT_ALIAS | --path=VAULT_PATH]
+  secrets list [FILTER] [--users-dir=USERS_DIR] [--vault=VAULT_NAME | --path=VAULT_PATH]
+  secrets add NAME [--users-dir=USERS_DIR] [--vault=VAULT_NAME | --path=VAULT_PATH]
+  secrets edit ID [--users-dir=USERS_DIR] [--vault=VAULT_NAME | --path=VAULT_PATH]
+  secrets delete ID [--users-dir=USERS_DIR] [--vault=VAULT_NAME | --path=VAULT_PATH]
   secrets user-password-change USER [--users-dir=USERS_DIR]
-  secrets initialize --path=VAULT_PATH --alias=VAULT_ALIAS [--users-dir=USERS_DIR]
+  secrets initialize (--vault=VAULT_NAME | --path=VAULT_PATH) [--users-dir=USERS_DIR]
   secrets user-create USER [--users-dir=USERS_DIR]
   secrets user-activate USER [--users-dir=USERS_DIR]
-  secrets user-add USER [--alias=VAULT_ALIAS | --path=VAULT_PATH] [--users-dir=USERS_DIR]
-  secrets user-list [--alias=VAULT_ALIAS | --path=VAULT_PATH] [--users-dir=USERS_DIR]
-  secrets user-remove USER [--alias=VAULT_ALIAS | --path=VAULT_PATH] [--users-dir=USERS_DIR]
+  secrets user-add USER [--vault=VAULT_NAME | --path=VAULT_PATH] [--users-dir=USERS_DIR]
+  secrets user-list [--vault=VAULT_NAME | --path=VAULT_PATH] [--users-dir=USERS_DIR]
+  secrets user-remove USER [--vault=VAULT_NAME | --path=VAULT_PATH] [--users-dir=USERS_DIR]
   secrets user-destroy USER [--users-dir=USERS_DIR]
   secrets completion (bash | zsh)
 
 Options:
-  --alias VAULT_ALIAS    Optional vault alias.
-  --path VAULT_PATH      Optional vault path. Defaults to the path in configuration.
+  --vault VAULT_NAME     Vault name (filename without .json).
+  --path VAULT_PATH      Vault path instead of --vault.
   --users-dir USERS_DIR    Optional user storage directory.
   -h --help              Show this screen.
   -v --version           Show version.`
 }
 
 func createCommand(arguments map[string]interface {}) command.Executable {
-  vaultAlias := vaultAlias(arguments)
+  vaultName := vaultName(arguments)
   vaultPath := vaultPath(arguments)
   usersDirectory, _ := arguments["--users-dir"].(string)
 
   if arguments["list"].(bool) {
     if filter, hasValue := arguments["FILTER"].(string); !hasValue {
-      return command.List{Filter: "", VaultAlias: vaultAlias, VaultPath: vaultPath, UsersDirectory: usersDirectory}
+      return command.List{Filter: "", VaultName: vaultName, VaultPath: vaultPath, UsersDirectory: usersDirectory}
     } else {
-      return command.List{Filter: filter, VaultAlias: vaultAlias, VaultPath: vaultPath, UsersDirectory: usersDirectory}
+      return command.List{Filter: filter, VaultName: vaultName, VaultPath: vaultPath, UsersDirectory: usersDirectory}
     }
   } else if arguments["add"].(bool) {
-    return command.Add{Name: arguments["NAME"].(string), VaultAlias: vaultAlias, VaultPath: vaultPath, UsersDirectory: usersDirectory}
+    return command.Add{Name: arguments["NAME"].(string), VaultName: vaultName, VaultPath: vaultPath, UsersDirectory: usersDirectory}
   } else if arguments["edit"].(bool) {
     id, _ := uuid.FromString(arguments["ID"].(string))
-    return command.Edit{Id: id, VaultAlias: vaultAlias, VaultPath: vaultPath, UsersDirectory: usersDirectory}
+    return command.Edit{Id: id, VaultName: vaultName, VaultPath: vaultPath, UsersDirectory: usersDirectory}
   } else if arguments["delete"].(bool) {
     id, _ := uuid.FromString(arguments["ID"].(string))
-    return command.Delete{Id: id, VaultAlias: vaultAlias, VaultPath: vaultPath, UsersDirectory: usersDirectory}
+    return command.Delete{Id: id, VaultName: vaultName, VaultPath: vaultPath, UsersDirectory: usersDirectory}
   } else if arguments["user-password-change"].(bool) {
     return command.UserPasswordChange{Username: arguments["USER"].(string), UsersDirectory: usersDirectory}
   } else if arguments["user-create"].(bool) {
@@ -96,13 +96,13 @@ func createCommand(arguments map[string]interface {}) command.Executable {
     return command.UserActivate{Username: arguments["USER"].(string), UsersDirectory: directory}
   } else if arguments["user-add"].(bool) {
     directory, _ := arguments["--users-dir"].(string)
-    return command.UserAdd{Username: arguments["USER"].(string), VaultAlias: vaultAlias, VaultPath: vaultPath, UsersDirectory: directory}
+    return command.UserAdd{Username: arguments["USER"].(string), VaultName: vaultName, VaultPath: vaultPath, UsersDirectory: directory}
   } else if arguments["user-list"].(bool) {
     directory, _ := arguments["--users-dir"].(string)
-    return command.UserList{VaultAlias: vaultAlias, VaultPath: vaultPath, UsersDirectory: directory}
+    return command.UserList{VaultName: vaultName, VaultPath: vaultPath, UsersDirectory: directory}
   } else if arguments["user-remove"].(bool) {
     directory, _ := arguments["--users-dir"].(string)
-    return command.UserRemove{Username: arguments["USER"].(string), VaultAlias: vaultAlias, VaultPath: vaultPath, UsersDirectory: directory}
+    return command.UserRemove{Username: arguments["USER"].(string), VaultName: vaultName, VaultPath: vaultPath, UsersDirectory: directory}
   } else if arguments["user-destroy"].(bool) {
     return command.UserDestroy{Username: arguments["USER"].(string), UsersDirectory: usersDirectory}
   } else if arguments["completion"].(bool) {
@@ -111,7 +111,7 @@ func createCommand(arguments map[string]interface {}) command.Executable {
     }
     return command.Completion{Shell: "zsh"}
   } else if arguments["initialize"].(bool) {
-    return command.Initialize{VaultAlias: vaultAlias, VaultPath: vaultPath, UsersDirectory: usersDirectory}
+    return command.Initialize{VaultName: vaultName, VaultPath: vaultPath, UsersDirectory: usersDirectory}
   } else {
     return nil
   }
@@ -125,9 +125,9 @@ func vaultPath(arguments map[string]interface {}) string {
   }
 }
 
-func vaultAlias(arguments map[string]interface {}) string {
-  if vaultAlias, hasValue := arguments["--alias"].(string); hasValue {
-    return vaultAlias
+func vaultName(arguments map[string]interface {}) string {
+  if vaultName, hasValue := arguments["--vault"].(string); hasValue {
+    return vaultName
   } else {
     return ""
   }

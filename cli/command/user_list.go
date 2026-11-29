@@ -13,7 +13,7 @@ import (
 )
 
 type UserList struct {
-	VaultAlias       string
+	VaultName       string
 	VaultPath        string
 	UsersDirectory string
 }
@@ -23,7 +23,7 @@ func (command UserList) Execute() {
 	if directory == "" {
 		directory = path.UsersDirectory()
 	}
-	vaultPath := vaultfile.Path(command.VaultAlias, command.VaultPath)
+	vaultPath := vaultfile.Path(command.VaultName, command.VaultPath)
 	openedVault := vaultfile.Open(vaultPath, directory)
 	users, err := storage.ListUsersForUser(vaultPath, directory, openedVault.PrivateKey())
 	if err != nil {

@@ -5,7 +5,7 @@ import (
   "os"
   "github.com/satori/go.uuid"
   "github.com/jarmo/secrets/storage"
-  "github.com/jarmo/secrets-cli/v7/cli/vaultfile"
+  "github.com/jarmo/secrets-cli/v8/cli/vaultfile"
 )
 
 type Delete struct {

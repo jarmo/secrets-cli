@@ -1,10 +1,10 @@
-module github.com/jarmo/secrets-cli/v7
+module github.com/jarmo/secrets-cli/v8
 
 go 1.27
 
 require (
 	github.com/docopt/docopt-go v0.0.0-20180111231733-ee0de3bc6815
-	github.com/jarmo/secrets v0.0.0-20261128112833-1b02f8fc4fdc
+	github.com/jarmo/secrets v0.0.0-20261129151123-a22eb5f8ab6a
 	github.com/satori/go.uuid v1.2.0
 	golang.org/x/term v0.48.0
 )

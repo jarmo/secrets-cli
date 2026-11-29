@@ -6,8 +6,8 @@ import (
 	"os"
 	"sort"
 
-	"github.com/jarmo/secrets-cli/v7/cli/vaultfile"
-	"github.com/jarmo/secrets-cli/v7/storage/path"
+	"github.com/jarmo/secrets-cli/v8/cli/vaultfile"
+	"github.com/jarmo/secrets-cli/v8/storage/path"
 	"github.com/jarmo/secrets/crypto"
 	"github.com/jarmo/secrets/storage"
 )

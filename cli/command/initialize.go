@@ -4,8 +4,8 @@ import (
   "fmt"
   "os"
   "github.com/jarmo/secrets/storage"
-  "github.com/jarmo/secrets-cli/v7/storage/path"
-  "github.com/jarmo/secrets-cli/v7/input"
+  "github.com/jarmo/secrets-cli/v8/storage/path"
+  "github.com/jarmo/secrets-cli/v8/input"
 )
 
 type Initialize struct {

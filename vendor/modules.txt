@@ -1,9 +1,10 @@
 # github.com/docopt/docopt-go v0.0.0-20180111231733-ee0de3bc6815
 ## explicit
 github.com/docopt/docopt-go
-# github.com/jarmo/secrets v0.0.0-20261128112833-1b02f8fc4fdc
+# github.com/jarmo/secrets v0.0.0-20261129151123-a22eb5f8ab6a
 ## explicit; go 1.27
 github.com/jarmo/secrets/crypto
+github.com/jarmo/secrets/internal/securefile
 github.com/jarmo/secrets/secret
 github.com/jarmo/secrets/storage
 github.com/jarmo/secrets/storage/path
@@ -18,9 +19,6 @@ github.com/jarmo/secrets/vault/list
 github.com/juju/fslock
 # github.com/kr/pretty v0.3.1
 ## explicit; go 1.12
-# github.com/pinzolo/xdgdir v1.0.0
-## explicit; go 1.17
-github.com/pinzolo/xdgdir
 # github.com/satori/go.uuid v1.2.0
 ## explicit
 github.com/satori/go.uuid

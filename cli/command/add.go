@@ -4,8 +4,8 @@ import (
   "fmt"
   "os"
   "github.com/jarmo/secrets/storage"
-  "github.com/jarmo/secrets-cli/v7/cli/vaultfile"
-  "github.com/jarmo/secrets-cli/v7/input"
+  "github.com/jarmo/secrets-cli/v8/cli/vaultfile"
+  "github.com/jarmo/secrets-cli/v8/input"
 )
 
 type Add struct {

@@ -23,8 +23,8 @@ func (command UserRemove) Execute() {
 		os.Exit(1)
 	}
 	vaultPath := vaultfile.Path(command.VaultName, command.VaultPath)
-	openedVault := vaultfile.Open(vaultPath, directory)
-	err = storage.RemoveUserForUser(vaultPath, directory, command.Username, openedVault.PrivateKey())
+	privateKey := vaultfile.AskUserKey(directory)
+	err = storage.RemoveUserForUser(vaultPath, directory, command.Username, privateKey)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)

@@ -25,8 +25,8 @@ func (command UserList) Execute() {
 		os.Exit(1)
 	}
 	vaultPath := vaultfile.Path(command.VaultName, command.VaultPath)
-	openedVault := vaultfile.Open(vaultPath, directory)
-	users, err := storage.ListUsersForUser(vaultPath, directory, openedVault.PrivateKey())
+	privateKey := vaultfile.AskUserKey(directory)
+	users, err := storage.ListUsersForUser(vaultPath, directory, privateKey)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)

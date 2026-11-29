@@ -18,7 +18,7 @@ type Vault struct {
 }
 
 func Open(vaultPath, usersDirectory string) Vault {
-	privateKey := askUserKey(usersDirectory)
+	privateKey := AskUserKey(usersDirectory)
 	vault, err := openWithKey(vaultPath, privateKey)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
@@ -30,7 +30,7 @@ func Open(vaultPath, usersDirectory string) Vault {
 // Authorize verifies vault membership without loading a snapshot of its secrets.
 // Mutations authenticate the latest ciphertext again while holding the lock.
 func Authorize(vaultPath, usersDirectory string) *ecdh.PrivateKey {
-	privateKey := askUserKey(usersDirectory)
+	privateKey := AskUserKey(usersDirectory)
 	if err := storage.CanAccessForUser(vaultPath, privateKey); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
@@ -38,7 +38,8 @@ func Authorize(vaultPath, usersDirectory string) *ecdh.PrivateKey {
 	return privateKey
 }
 
-func askUserKey(usersDirectory string) *ecdh.PrivateKey {
+// AskUserKey authenticates the acting account without opening a vault.
+func AskUserKey(usersDirectory string) *ecdh.PrivateKey {
 	username, password, err := input.AskCredentials()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)

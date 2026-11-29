@@ -3,7 +3,6 @@ package command
 import (
   "fmt"
   "os"
-  "github.com/jarmo/secrets/user"
   "github.com/jarmo/secrets/storage"
   "github.com/jarmo/secrets-cli/v7/storage/path"
   "github.com/jarmo/secrets-cli/v7/input"
@@ -34,17 +33,9 @@ func (command Initialize) Execute() {
     fmt.Fprintln(os.Stderr, err)
     os.Exit(1)
   }
-  if err := initializeVault(vaultPath, directory, username); err != nil {
+  if err := storage.InitializeForUsername(vaultPath, directory, username); err != nil {
     fmt.Fprintln(os.Stderr, err)
     os.Exit(1)
   }
   fmt.Printf("Vault successfully created at %s!\n", vaultPath)
-}
-
-func initializeVault(vaultPath, usersDirectory, username string) error {
-  record, err := user.Load(usersDirectory, username)
-  if err != nil {
-    return err
-  }
-  return storage.InitializeForUser(vaultPath, record.Identity)
 }

@@ -106,7 +106,7 @@ func TestInitializeExecuteUsesConfiguredUsersDirectory(t *testing.T) {
   if actual, err := os.ReadFile(filepath.Join(configDirectory, "config.json")); err != nil || string(actual) != string(config) {
     t.Fatalf("Configuration changed: %q, %v", actual, err)
   }
-  if path.UsersDirectory() != directory {
+  if actual, err := path.UsersDirectory(""); err != nil || actual != directory {
     t.Fatal("Configured users directory changed")
   }
   _, privateKey, err := user.Authenticate(directory, "alice", []byte("alice-password"))

@@ -37,8 +37,9 @@ func OpenWithPassword(vaultPath, username, usersDirectory string, password []byt
 	if username == "" {
 		return Vault{}, fmt.Errorf("A username is required")
 	}
-	if usersDirectory == "" {
-		usersDirectory = path.UsersDirectory()
+	usersDirectory, err := path.UsersDirectory(usersDirectory)
+	if err != nil {
+		return Vault{}, err
 	}
 	_, privateKey, err := user.Authenticate(usersDirectory, username, password)
 	if err != nil {

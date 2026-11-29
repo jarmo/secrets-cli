@@ -36,9 +36,9 @@ func (command UserPasswordChange) run() error {
 		}
 	}()
 
-	directory := command.UsersDirectory
-	if directory == "" {
-		directory = path.UsersDirectory()
+	directory, err := path.UsersDirectory(command.UsersDirectory)
+	if err != nil {
+		return err
 	}
 	return changeUserPassword(directory, command.Username, currentPassword, newPassword, confirmation)
 }

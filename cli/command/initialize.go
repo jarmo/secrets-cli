@@ -16,13 +16,13 @@ type Initialize struct {
 }
 
 func (command Initialize) Execute() {
-  directory := command.UsersDirectory
-  if directory == "" {
-    directory = path.UsersDirectory()
+  directory, err := path.UsersDirectory(command.UsersDirectory)
+  if err != nil {
+    fmt.Fprintln(os.Stderr, err)
+    os.Exit(1)
   }
   vaultPath := command.VaultPath
   if vaultPath == "" {
-    var err error
     vaultPath, err = path.NewVaultPath(command.VaultName)
     if err != nil {
       fmt.Fprintln(os.Stderr, err)

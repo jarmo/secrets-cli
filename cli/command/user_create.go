@@ -14,9 +14,10 @@ type UserCreate struct {
 }
 
 func (command UserCreate) Execute() {
-	directory := command.UsersDirectory
-	if directory == "" {
-		directory = path.UsersDirectory()
+	directory, err := path.UsersDirectory(command.UsersDirectory)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
 	}
 	code, expiresAt, err := user.CreatePending(directory, command.Username)
 	if err != nil {

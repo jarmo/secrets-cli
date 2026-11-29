@@ -17,13 +17,14 @@ type UserRemove struct {
 }
 
 func (command UserRemove) Execute() {
-	directory := command.UsersDirectory
-	if directory == "" {
-		directory = path.UsersDirectory()
+	directory, err := path.UsersDirectory(command.UsersDirectory)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
 	}
 	vaultPath := vaultfile.Path(command.VaultName, command.VaultPath)
 	openedVault := vaultfile.Open(vaultPath, directory)
-	err := storage.RemoveUserForUser(vaultPath, directory, command.Username, openedVault.PrivateKey())
+	err = storage.RemoveUserForUser(vaultPath, directory, command.Username, openedVault.PrivateKey())
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)

@@ -17,9 +17,10 @@ type UserActivate struct {
 }
 
 func (command UserActivate) Execute() {
-	directory := command.UsersDirectory
-	if directory == "" {
-		directory = path.UsersDirectory()
+	directory, err := path.UsersDirectory(command.UsersDirectory)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
 	}
 	code := input.AskPassword("Enter setup code: ")
 	password := input.AskPassword("Enter new user password: ")

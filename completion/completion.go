@@ -32,8 +32,9 @@ func Candidates(output io.Writer, kind, directory string) {
 	if kind == "vaults" {
 		candidates, _ = path.VaultNames()
 	} else if kind == "users" || kind == "pending" {
-		if directory == "" {
-			directory = path.UsersDirectory()
+		directory, err := path.UsersDirectory(directory)
+		if err != nil {
+			return
 		}
 		entries, err := os.ReadDir(directory)
 		if err != nil {

@@ -34,9 +34,9 @@ func (command UserDestroy) destroy(username string, password []byte) error {
 			password[i] = 0
 		}
 	}()
-	directory := command.UsersDirectory
-	if directory == "" {
-		directory = path.UsersDirectory()
+	directory, err := path.UsersDirectory(command.UsersDirectory)
+	if err != nil {
+		return err
 	}
 	_, privateKey, err := user.Authenticate(directory, username, password)
 	if err != nil {

@@ -12,7 +12,10 @@ import (
 
 func TestUserDestroyRevokesConfiguredVaults(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
-	directory := path.UsersDirectory()
+	directory, err := path.UsersDirectory("")
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, username := range []string{"alice", "bob"} {
 		if err := user.Register(directory, username, []byte(username+"-password")); err != nil {
 			t.Fatal(err)

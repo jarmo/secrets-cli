@@ -1,8 +1,6 @@
 package command
 
 import (
-	"bytes"
-	"errors"
 	"fmt"
 	"os"
 
@@ -44,14 +42,8 @@ func (command UserPasswordChange) run() error {
 }
 
 func changeUserPassword(directory, username string, currentPassword, newPassword, confirmation []byte) error {
-	if err := user.ValidatePassword(newPassword); err != nil {
+	if err := user.ValidatePasswordChange(currentPassword, newPassword, confirmation); err != nil {
 		return err
-	}
-	if !bytes.Equal(newPassword, confirmation) {
-		return errors.New("Passwords do not match")
-	}
-	if bytes.Equal(currentPassword, newPassword) {
-		return errors.New("Choose a different password")
 	}
 	return user.ChangePassword(directory, username, currentPassword, newPassword)
 }

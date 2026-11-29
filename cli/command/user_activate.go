@@ -1,8 +1,6 @@
 package command
 
 import (
-	"bytes"
-	"errors"
 	"fmt"
 	"os"
 
@@ -33,8 +31,8 @@ func (command UserActivate) Execute() {
 }
 
 func activateUser(directory, username, code string, password, confirmation []byte) error {
-	if !bytes.Equal(password, confirmation) {
-		return errors.New("Passwords do not match")
+	if err := user.ValidatePasswordConfirmation(password, confirmation); err != nil {
+		return err
 	}
 	return user.Activate(directory, username, code, password)
 }

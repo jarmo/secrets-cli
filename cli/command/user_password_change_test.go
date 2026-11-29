@@ -2,6 +2,7 @@ package command
 
 import (
 	"bytes"
+	"errors"
 	"os"
 	"path/filepath"
 	"testing"
@@ -51,15 +52,17 @@ func TestUserPasswordChangePreservesVaultAccess(t *testing.T) {
 		oldPassword  []byte
 		newPassword  []byte
 		confirmation []byte
+		want         error
 	}{
-		{"wrong current password", []byte("wrong-password"), newPassword, newPassword},
-		{"confirmation mismatch", oldPassword, newPassword, []byte("does-not-match")},
-		{"short password", oldPassword, []byte("short"), []byte("short")},
-		{"unchanged password", oldPassword, oldPassword, oldPassword},
+		{"wrong current password", []byte("wrong-password"), newPassword, newPassword, nil},
+		{"confirmation mismatch", oldPassword, newPassword, []byte("does-not-match"), user.ErrPasswordMismatch},
+		{"short password", oldPassword, []byte("short"), []byte("short"), user.ErrInvalidPasswordLength},
+		{"unchanged password", oldPassword, oldPassword, oldPassword, user.ErrPasswordUnchanged},
 	} {
 		t.Run(candidate.name, func(t *testing.T) {
-			if err := changeUserPassword(directory, "alice", candidate.oldPassword, candidate.newPassword, candidate.confirmation); err == nil {
-				t.Fatal("Invalid password change succeeded")
+			err := changeUserPassword(directory, "alice", candidate.oldPassword, candidate.newPassword, candidate.confirmation)
+			if err == nil || (candidate.want != nil && !errors.Is(err, candidate.want)) {
+				t.Fatalf("Invalid password change returned unexpected error: %v", err)
 			}
 			contents, err := os.ReadFile(accountFile)
 			if err != nil || !bytes.Equal(contents, originalAccount) {

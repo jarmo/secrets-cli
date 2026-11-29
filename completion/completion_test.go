@@ -62,6 +62,9 @@ func TestUserCandidates(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(directory, "corrupt.json"), []byte("bad"), 0600); err != nil {
 		t.Fatal(err)
 	}
+	if err := os.WriteFile(filepath.Join(directory, "corrupt.pending.json"), []byte("bad"), 0600); err != nil {
+		t.Fatal(err)
+	}
 	var output bytes.Buffer
 	Candidates(&output, "users", directory)
 	if output.String() != "alice\nzoe\n" {

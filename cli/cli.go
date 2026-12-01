@@ -62,12 +62,13 @@ Usage:
   secrets user-activate USER [--users-dir=USERS_DIR]
   secrets user-add USER [--vault=VAULT_NAME | --path=VAULT_PATH] [--users-dir=USERS_DIR]
   secrets user-list [--vault=VAULT_NAME | --path=VAULT_PATH] [--users-dir=USERS_DIR]
-  secrets user-remove USER [--vault=VAULT_NAME | --path=VAULT_PATH] [--users-dir=USERS_DIR]
+  secrets user-remove (USER [--remove-unknown] | --remove-unknown) [--vault=VAULT_NAME | --path=VAULT_PATH] [--users-dir=USERS_DIR]
   secrets user-destroy USER [--users-dir=USERS_DIR]
   secrets completion (bash | zsh)
 
 Options:
   --raw                  Do not escape control characters in terminal output.
+  --remove-unknown       Also revoke all unresolved vault recipients (confirmation required).
   --vault VAULT_NAME     Vault name (filename without .json).
   --path VAULT_PATH      Vault path instead of --vault.
   --users-dir USERS_DIR    Optional user storage directory.
@@ -110,7 +111,8 @@ func createCommand(arguments map[string]interface {}) command.Executable {
     return command.UserList{VaultName: vaultName, VaultPath: vaultPath, UsersDirectory: directory}
   } else if arguments["user-remove"].(bool) {
     directory, _ := arguments["--users-dir"].(string)
-    return command.UserRemove{Username: arguments["USER"].(string), VaultName: vaultName, VaultPath: vaultPath, UsersDirectory: directory}
+    username, _ := arguments["USER"].(string)
+    return command.UserRemove{Username: username, RemoveUnknown: arguments["--remove-unknown"] == true, VaultName: vaultName, VaultPath: vaultPath, UsersDirectory: directory}
   } else if arguments["user-destroy"].(bool) {
     return command.UserDestroy{Username: arguments["USER"].(string), UsersDirectory: usersDirectory}
   } else if arguments["completion"].(bool) {

@@ -438,3 +438,25 @@ func TestRawOutputOptionAndMalformedID(t *testing.T) {
   if _, err := parseArguments(parser, version, []string{name, "bad-id"}); err == nil { t.Fatalf("%s accepted invalid UUID", name) }
  }
 }
+
+
+func TestRemoveUnknownOption(t *testing.T) {
+	for _, tc := range []struct {
+		args     []string
+		username string
+	}{
+		{[]string{"user-remove", "bob", "--remove-unknown", "--vault", "production"}, "bob"},
+		{[]string{"user-remove", "--remove-unknown", "--vault", "production"}, ""},
+	} {
+		parsed, ok := Command(version, tc.args).(command.UserRemove)
+		if !ok || !parsed.RemoveUnknown || parsed.Username != tc.username || parsed.VaultName != "production" {
+			t.Fatalf("Unexpected recovery command: %#v", parsed)
+		}
+	}
+	parser := &docopt.Parser{HelpHandler: docopt.PrintHelpOnly}
+	for _, args := range [][]string{{"user-remove"}, {"user-list", "--remove-unknown"}, {"user-destroy", "bob", "--remove-unknown"}} {
+		if _, err := parseArguments(parser, version, args); err == nil {
+			t.Fatalf("Accepted invalid recovery arguments: %v", args)
+		}
+	}
+}

@@ -6,12 +6,12 @@ import (
 
 	"github.com/jarmo/secrets-cli/v8/input"
 	"github.com/jarmo/secrets-cli/v8/storage/path"
-	"github.com/jarmo/secrets/user"
 	"github.com/jarmo/secrets/storage"
+	"github.com/jarmo/secrets/user"
 )
 
 type UserDestroy struct {
-	Username         string
+	Username       string
 	UsersDirectory string
 }
 
@@ -46,5 +46,7 @@ func (command UserDestroy) destroy(username string, password []byte) error {
 	if err != nil {
 		return err
 	}
-	return storage.DestroyUser(vaultPaths, directory, command.Username, privateKey)
+	report, err := storage.DestroyUserWithReport(vaultPaths, directory, command.Username, privateKey)
+	printMembershipWarnings(os.Stderr, report)
+	return err
 }

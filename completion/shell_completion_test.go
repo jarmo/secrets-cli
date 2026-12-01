@@ -54,6 +54,8 @@ fi
 		{"user-list options", "secrets user-list ''", "--vault", "alice"},
 		{"user-remove username", "secrets user-remove ''", "alice", "--vault"},
 		{"user-remove options after username", "secrets user-remove bob ''", "--vault", "alice"},
+		{"user-remove recovery option", "secrets user-remove bob ''", "--remove-unknown", "alice"},
+		{"user-list does not offer recovery", "secrets user-list ''", "--vault", "--remove-unknown"},
 		{"user-destroy username", "secrets user-destroy ''", "alice", "--user"},
 		{"user-destroy options after username", "secrets user-destroy bob ''", "--users-dir", "--user"},
 		{"user-password-change username", "secrets user-password-change ''", "alice", "--users-dir"},

@@ -73,7 +73,19 @@ A password change revokes all enrolled web passkeys. Enroll them again after pas
 
 Usernames ending in `.pending` are reserved. Migrate any existing account using that suffix before upgrading; see the [library security and backup guidance](https://github.com/jarmo/secrets#security-and-backups).
 
-`user-remove` revokes access to that vault but leaves Bob's account intact. To revoke a user from all vaults in `VaultsDir` and delete the account:
+`user-remove` revokes access to that vault but leaves Bob's account intact.
+
+Membership commands warn about unreadable or invalid account files (including synchronization conflict copies) and continue only if all actual vault recipients can be resolved. If a member's account file is missing, restore the record or wait for synchronization before retrying. To deliberately revoke every unresolvable recipient, use:
+
+```sh
+secrets user-remove bob --remove-unknown --vault production
+# Or revoke only unresolved recipients, e.g. if the target account is missing:
+secrets user-remove --remove-unknown --vault production
+```
+
+This requires typing `yes` to confirm. All unresolved entries at execution time are removed, not just the missing user you suspect. Their names cannot be recovered from opaque vault recipient identifiers; the command reports the number removed and warns about skipped files. Known recipients other than the explicit target retain access, and the vault key is rotated. The acting account must be resolvable, and removal of the last recipient is rejected. Stop synchronization and other membership changes before using recovery; verify the retained members can still open the vault. Older copies remain decryptable by their original members. `user-destroy` never implicitly drops unknown recipients; recover affected vaults first.
+
+To revoke a user from all vaults in `VaultsDir` and delete the account:
 
 ```sh
 secrets user-destroy bob

@@ -72,7 +72,9 @@ _secrets_completion() {
     case "$subcommand" in
       list|add|edit|delete)
         options=(--vault --path --users-dir --raw --help -h) ;;
-      user-add|user-list|user-remove)
+      user-remove)
+        options=(--vault --path --users-dir --remove-unknown --help -h) ;;
+      user-add|user-list)
         options=(--vault --path --users-dir --help -h) ;;
       initialize)
         options=(--vault --path --users-dir --help -h) ;;

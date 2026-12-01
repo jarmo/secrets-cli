@@ -93,6 +93,22 @@ secrets user-destroy bob
 
 For `user-list`, `user-remove` and `user-destroy`, enter the acting user's username and password when prompted. Positional usernames still identify the target account. The acting user must be able to inspect every discovered vault. All active vaults involving Bob must be present directly in `VaultsDir` before destroying his account; vaults outside that directory (including those opened using `--path`), hidden vaults and nested vaults are not included. Stop concurrent vault creation, moves and access changes while destroying an account. Revocation rotates affected vault keys, but older backups remain decryptable with credentials valid when they were created.
 
+## Credential compromise and recovery
+
+A password change (`secrets user-password-change alice`) revokes current web passkeys and sessions but only re-encrypts the same identity key. Use it when the password or an enrolled passkey is suspected compromised and there is no evidence that the underlying private key was copied. An attacker who logged in may already have read or changed secrets; investigate membership and rotate exposed credentials at their issuing services.
+
+If an attacker has a copy of the account JSON with the password valid for that copy, an unlocked identity key, or a usable passkey wrapper and its PRF result, changing the password is insufficient. Use the existing administrative commands to remove the old identity and create a fresh one:
+
+1. Isolate compromised hosts and remove their storage and sync access. Stop web services, other writers and synchronization across peers; make a consistent backup of the current, verified account and vault files.
+2. Inventory every vault the old identity can open (including external paths, hidden and nested vaults). Consolidate active vaults directly in the effective `VaultsDir` and record their memberships. The acting recovery account must have access to **every** discovered vault, even unrelated ones. Use a trusted account other than the one being destroyed; temporarily grant it access where necessary. For a personal vault, the original user must grant a trusted recovery account access before removing the old account. This discloses the vault contents to that recovery account. If nobody can unlock a vault, there is no recovery; do not destroy the last usable identity.
+3. Run `secrets user-destroy alice` and authenticate as the recovery account. This rotates the keys of affected vaults, removes the old identity and deletes the account. If it fails, stop and investigate; the operation spans multiple files and is not atomic. Verify memberships and retain access before proceeding.
+4. Run `secrets user-create alice` and `secrets user-activate alice`. The new account has a fresh X25519 key. Restore its intended membership with `secrets user-add alice --vault production` (repeat for every previously authorized vault) using the recovery account or another retained member.
+5. Verify the new account and retained members can read the vaults; remove any temporary recovery membership with `user-remove`. Re-enroll web passkeys, rotate the actual exposed credentials, and synchronize only the verified current files to trusted peers before restarting services.
+
+If only a vault encryption key is compromised, remove the compromised recipient with `user-remove` (or, when all members are trusted, remove and re-add a consenting member to trigger key rotation). For a single-member vault, first add a trusted temporary recovery account, then remove that account to rotate the key; if the sole member's identity was compromised, replace that identity as above instead. Do not re-add a compromised identity. Never remove the last recipient. Every member has equal privileges; a temporary recovery member can read and copy all secrets.
+
+Revocation affects current, successfully rotated vaults only. Backups and old synchronized files remain readable with their original keys, and an untrusted writer can roll back membership. Do not restore old files to an active deployment without checking their membership and rotating affected keys. There is no built-in protection against rollback or account substitution.
+
 ## Vaults and configuration
 
 `--vault` selects a vault by its filename without the `.json` extension; `--path` selects a vault file directly. The options are mutually exclusive. Each vault has its own set of authorized users.
@@ -173,6 +189,8 @@ Then start a new shell. Secret IDs are not completed because looking them up wou
 
 ## Development
 
+GitHub Actions runs tests, `go vet` and `govulncheck` on pushes, pull requests and weekly. The library also runs race-detector tests. The workflow verifies the committed vendored dependency tree; when updating modules, run the usual `make` or `make test` and commit the regenerated vendor files. Dependabot proposes Go module and GitHub Actions updates; review them and regenerate vendor files if needed. CI has read-only repository permissions and does not publish releases.
+
 ```sh
 git clone https://github.com/jarmo/secrets-cli.git
 cd secrets-cli
@@ -184,3 +202,12 @@ make install
 
 Bump `VERSION` in `secrets.go`, commit the change, then run `make release`. The release script creates the GitHub tag automatically and fails if the tag already exists. Set `GITHUB_RELEASE_TOKEN` to a token with repository Contents write permission.
 
+### Release verification
+
+Release archives are accompanied by SHA-512 checksums. To check a downloaded archive, run the following command from the download directory, substituting the actual archive filename:
+
+```sh
+shasum -a 512 -c archive.zip.sha512
+```
+
+Checksums detect corruption but do not independently authenticate the publisher: an attacker able to replace both the archive and checksum can bypass this check. If you prefer not to trust prebuilt binaries, check out a trusted release tag or commit and build from source using the development instructions above. This still requires trusting the source, dependencies and build environment.

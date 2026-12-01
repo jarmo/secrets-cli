@@ -6,7 +6,7 @@ import (
 )
 
 func TestCommandsRejectRemovedUserFlag(t *testing.T) {
-  for _, args := range [][]string{{"list"}, {"add", "name"}, {"edit", "id"}, {"delete", "id"}, {"initialize", "--vault", "personal"}, {"user-add", "bob"}, {"user-list"}, {"user-remove", "bob"}, {"user-destroy", "bob"}} {
+  for _, args := range [][]string{{"list"}, {"add", "name"}, {"edit", "12345678-1234-1234-1234-123456789abc"}, {"delete", "12345678-1234-1234-1234-123456789abc"}, {"initialize", "--vault", "personal"}, {"user-add", "bob"}, {"user-list"}, {"user-remove", "bob"}, {"user-destroy", "bob"}} {
     parser := &docopt.Parser{HelpHandler: docopt.NoHelpHandler}
     if _, err := parseArguments(parser, version, args); err != nil {
       t.Errorf("Rejected command without --user: %v: %v", args, err)

@@ -36,7 +36,14 @@ func parseArguments(parser *docopt.Parser, version string, args []string) (map[s
       return nil, fmt.Errorf("The --user option has been removed; enter your username when prompted")
     }
   }
-  return parser.ParseArgs(createUsage(), args, version)
+  arguments, err := parser.ParseArgs(createUsage(), args, version)
+  if err != nil { return nil, err }
+  if arguments["edit"] == true || arguments["delete"] == true {
+    if _, err := uuid.FromString(arguments["ID"].(string)); err != nil {
+      return nil, fmt.Errorf("Invalid secret ID")
+    }
+  }
+  return arguments, nil
 }
 
 func createUsage() string {
@@ -45,10 +52,10 @@ func createUsage() string {
 Usage:
   secrets (-h | --help)
   secrets (-v | --version)
-  secrets list [FILTER] [--users-dir=USERS_DIR] [--vault=VAULT_NAME | --path=VAULT_PATH]
-  secrets add NAME [--users-dir=USERS_DIR] [--vault=VAULT_NAME | --path=VAULT_PATH]
-  secrets edit ID [--users-dir=USERS_DIR] [--vault=VAULT_NAME | --path=VAULT_PATH]
-  secrets delete ID [--users-dir=USERS_DIR] [--vault=VAULT_NAME | --path=VAULT_PATH]
+  secrets list [FILTER] [--raw] [--users-dir=USERS_DIR] [--vault=VAULT_NAME | --path=VAULT_PATH]
+  secrets add NAME [--raw] [--users-dir=USERS_DIR] [--vault=VAULT_NAME | --path=VAULT_PATH]
+  secrets edit ID [--raw] [--users-dir=USERS_DIR] [--vault=VAULT_NAME | --path=VAULT_PATH]
+  secrets delete ID [--raw] [--users-dir=USERS_DIR] [--vault=VAULT_NAME | --path=VAULT_PATH]
   secrets user-password-change USER [--users-dir=USERS_DIR]
   secrets initialize (--vault=VAULT_NAME | --path=VAULT_PATH) [--users-dir=USERS_DIR]
   secrets user-create USER [--users-dir=USERS_DIR]
@@ -60,6 +67,7 @@ Usage:
   secrets completion (bash | zsh)
 
 Options:
+  --raw                  Do not escape control characters in terminal output.
   --vault VAULT_NAME     Vault name (filename without .json).
   --path VAULT_PATH      Vault path instead of --vault.
   --users-dir USERS_DIR    Optional user storage directory.
@@ -74,18 +82,18 @@ func createCommand(arguments map[string]interface {}) command.Executable {
 
   if arguments["list"].(bool) {
     if filter, hasValue := arguments["FILTER"].(string); !hasValue {
-      return command.List{Filter: "", VaultName: vaultName, VaultPath: vaultPath, UsersDirectory: usersDirectory}
+      return command.List{Raw: arguments["--raw"] == true, Filter: "", VaultName: vaultName, VaultPath: vaultPath, UsersDirectory: usersDirectory}
     } else {
-      return command.List{Filter: filter, VaultName: vaultName, VaultPath: vaultPath, UsersDirectory: usersDirectory}
+      return command.List{Raw: arguments["--raw"] == true, Filter: filter, VaultName: vaultName, VaultPath: vaultPath, UsersDirectory: usersDirectory}
     }
   } else if arguments["add"].(bool) {
-    return command.Add{Name: arguments["NAME"].(string), VaultName: vaultName, VaultPath: vaultPath, UsersDirectory: usersDirectory}
+    return command.Add{Raw: arguments["--raw"] == true, Name: arguments["NAME"].(string), VaultName: vaultName, VaultPath: vaultPath, UsersDirectory: usersDirectory}
   } else if arguments["edit"].(bool) {
     id, _ := uuid.FromString(arguments["ID"].(string))
-    return command.Edit{Id: id, VaultName: vaultName, VaultPath: vaultPath, UsersDirectory: usersDirectory}
+    return command.Edit{Raw: arguments["--raw"] == true, Id: id, VaultName: vaultName, VaultPath: vaultPath, UsersDirectory: usersDirectory}
   } else if arguments["delete"].(bool) {
     id, _ := uuid.FromString(arguments["ID"].(string))
-    return command.Delete{Id: id, VaultName: vaultName, VaultPath: vaultPath, UsersDirectory: usersDirectory}
+    return command.Delete{Raw: arguments["--raw"] == true, Id: id, VaultName: vaultName, VaultPath: vaultPath, UsersDirectory: usersDirectory}
   } else if arguments["user-password-change"].(bool) {
     return command.UserPasswordChange{Username: arguments["USER"].(string), UsersDirectory: usersDirectory}
   } else if arguments["user-create"].(bool) {

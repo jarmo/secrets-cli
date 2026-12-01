@@ -2,6 +2,7 @@ package cli
 
 import (
   "testing"
+  "github.com/docopt/docopt-go"
   "github.com/satori/go.uuid"
   "github.com/jarmo/secrets-cli/v8/cli/command"
 )
@@ -428,4 +429,12 @@ func TestExecute_UserDestroy(t *testing.T) {
   default:
     t.Fatalf("Got unexpected command: %T", parsedCommand)
   }
+}
+
+func TestRawOutputOptionAndMalformedID(t *testing.T) {
+ if cmd := Command(version, []string{"list", "--raw"}).(command.List); !cmd.Raw { t.Fatal("Raw option ignored") }
+ parser := &docopt.Parser{HelpHandler: docopt.PrintHelpOnly}
+ for _, name := range []string{"edit", "delete"} {
+  if _, err := parseArguments(parser, version, []string{name, "bad-id"}); err == nil { t.Fatalf("%s accepted invalid UUID", name) }
+ }
 }

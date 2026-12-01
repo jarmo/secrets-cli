@@ -14,6 +14,7 @@ type Edit struct {
   VaultPath string
   VaultName string
   UsersDirectory string
+  Raw bool
 }
 
 func (command Edit) Execute() {
@@ -26,6 +27,6 @@ func (command Edit) Execute() {
     fmt.Fprintln(os.Stderr, err)
     os.Exit(1)
   }
-  fmt.Printf("Edited: %s (%s)\n", editedSecret.Name, editedSecret.Id)
+  fmt.Printf("Edited: %s (%s)\n", displaySecret(editedSecret.Name, command.Raw), editedSecret.Id)
 }
 

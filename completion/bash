@@ -70,7 +70,9 @@ _secrets_completion() {
 
   if [[ "$current" == -* ]] || { [[ -z "$current" && "$positional_expected" == false ]]; }; then
     case "$subcommand" in
-      list|add|edit|delete|user-add|user-list|user-remove)
+      list|add|edit|delete)
+        options=(--vault --path --users-dir --raw --help -h) ;;
+      user-add|user-list|user-remove)
         options=(--vault --path --users-dir --help -h) ;;
       initialize)
         options=(--vault --path --users-dir --help -h) ;;

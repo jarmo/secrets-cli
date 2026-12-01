@@ -51,7 +51,9 @@
 
   if [[ "$current" == -* ]] || { [[ -z "$current" && "$positional_expected" == false ]]; }; then
     case "$subcommand" in
-      list|add|edit|delete|user-add|user-list|user-remove|initialize)
+      list|add|edit|delete)
+        options=(--vault --path --users-dir --raw --help -h) ;;
+      user-add|user-list|user-remove|initialize)
         options=(--vault --path --users-dir --help -h) ;;
       user-destroy) options=(--users-dir --help -h) ;;
       user-create|user-activate|user-password-change)

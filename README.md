@@ -69,6 +69,10 @@ secrets user-remove bob --vault production
 secrets user-password-change alice
 ```
 
+A password change revokes all enrolled web passkeys. Enroll them again after password login. It does not rotate the account identity or vault keys; someone with a copied private key or an old account record and its old password may retain access. Before upgrading, ensure every user knows their current password, since existing web passkeys need one-time re-enrollment.
+
+Usernames ending in `.pending` are reserved. Migrate any existing account using that suffix before upgrading; see the [library security and backup guidance](https://github.com/jarmo/secrets#security-and-backups).
+
 `user-remove` revokes access to that vault but leaves Bob's account intact. To revoke a user from all vaults in `VaultsDir` and delete the account:
 
 ```sh
@@ -81,7 +85,9 @@ For `user-list`, `user-remove` and `user-destroy`, enter the acting user's usern
 
 `--vault` selects a vault by its filename without the `.json` extension; `--path` selects a vault file directly. The options are mutually exclusive. Each vault has its own set of authorized users.
 
-Configuration is optional and read-only. Both CLI and web use the following defaults, respecting `XDG_CONFIG_HOME`:
+Terminal output from `list`, `add`, `edit` and `delete` escapes unsafe control characters by default while preserving normal multiline values. Output redirected to a file or pipe remains unchanged. Use `--raw` only when intentionally displaying unescaped data in a trusted terminal.
+
+Configuration is optional and read-only. The configuration file must not be group- or world-writable (use `0644` or `0600`). Both CLI and web use the following defaults, respecting `XDG_CONFIG_HOME`:
 
 | Setting | Default |
 | --- | --- |

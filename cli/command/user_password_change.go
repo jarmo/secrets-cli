@@ -19,7 +19,7 @@ func (command UserPasswordChange) Execute() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	fmt.Println("User password successfully changed!")
+	fmt.Println("User password successfully changed! Enrolled passkeys must be added again. The account key has not been rotated.")
 }
 
 func (command UserPasswordChange) run() error {

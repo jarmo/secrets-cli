@@ -13,6 +13,7 @@ type Delete struct {
   VaultPath string
   VaultName string
   UsersDirectory string
+  Raw bool
 }
 
 func (command Delete) Execute() {
@@ -23,6 +24,6 @@ func (command Delete) Execute() {
     fmt.Fprintln(os.Stderr, err)
     os.Exit(1)
   }
-  fmt.Printf("Deleted: %s (%s)\n", deletedSecret.Name, deletedSecret.Id)
+  fmt.Printf("Deleted: %s (%s)\n", displaySecret(deletedSecret.Name, command.Raw), deletedSecret.Id)
 }
 

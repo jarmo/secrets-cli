@@ -5,7 +5,7 @@ import (
   "os"
   "strings"
   "github.com/docopt/docopt-go"
-  "github.com/satori/go.uuid"
+  "github.com/google/uuid"
   "github.com/jarmo/secrets-cli/v8/cli/command"
 )
 
@@ -39,7 +39,7 @@ func parseArguments(parser *docopt.Parser, version string, args []string) (map[s
   arguments, err := parser.ParseArgs(createUsage(), args, version)
   if err != nil { return nil, err }
   if arguments["edit"] == true || arguments["delete"] == true {
-    if _, err := uuid.FromString(arguments["ID"].(string)); err != nil {
+    if _, err := uuid.Parse(arguments["ID"].(string)); err != nil {
       return nil, fmt.Errorf("Invalid secret ID")
     }
   }
@@ -90,10 +90,10 @@ func createCommand(arguments map[string]interface {}) command.Executable {
   } else if arguments["add"].(bool) {
     return command.Add{Raw: arguments["--raw"] == true, Name: arguments["NAME"].(string), VaultName: vaultName, VaultPath: vaultPath, UsersDirectory: usersDirectory}
   } else if arguments["edit"].(bool) {
-    id, _ := uuid.FromString(arguments["ID"].(string))
+    id, _ := uuid.Parse(arguments["ID"].(string))
     return command.Edit{Raw: arguments["--raw"] == true, Id: id, VaultName: vaultName, VaultPath: vaultPath, UsersDirectory: usersDirectory}
   } else if arguments["delete"].(bool) {
-    id, _ := uuid.FromString(arguments["ID"].(string))
+    id, _ := uuid.Parse(arguments["ID"].(string))
     return command.Delete{Raw: arguments["--raw"] == true, Id: id, VaultName: vaultName, VaultPath: vaultPath, UsersDirectory: usersDirectory}
   } else if arguments["user-password-change"].(bool) {
     return command.UserPasswordChange{Username: arguments["USER"].(string), UsersDirectory: usersDirectory}

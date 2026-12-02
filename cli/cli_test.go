@@ -3,7 +3,7 @@ package cli
 import (
   "testing"
   "github.com/docopt/docopt-go"
-  "github.com/satori/go.uuid"
+  "github.com/google/uuid"
   "github.com/jarmo/secrets-cli/v8/cli/command"
 )
 
@@ -187,7 +187,7 @@ func TestExecute_AddWithVaultName(t *testing.T) {
 }
 
 func TestExecute_Edit(t *testing.T) {
-  id := uuid.NewV4()
+  id := uuid.New()
 
   switch parsedCommand := Command(version, []string{"edit", id.String()}).(type) {
     case command.Edit:
@@ -206,7 +206,7 @@ func TestExecute_Edit(t *testing.T) {
 }
 
 func TestExecute_EditWithCustomVaultPath(t *testing.T) {
-  id := uuid.NewV4()
+  id := uuid.New()
   vaultPath := "/foo/bar/baz"
 
   switch parsedCommand := Command(version, []string{"edit", id.String(), "--path", vaultPath}).(type) {
@@ -226,7 +226,7 @@ func TestExecute_EditWithCustomVaultPath(t *testing.T) {
 }
 
 func TestExecute_EditWithVaultName(t *testing.T) {
-  id := uuid.NewV4()
+  id := uuid.New()
   vaultName := "foo-bar"
 
   switch parsedCommand := Command(version, []string{"edit", id.String(), "--vault", vaultName}).(type) {
@@ -246,7 +246,7 @@ func TestExecute_EditWithVaultName(t *testing.T) {
 }
 
 func TestExecute_Delete(t *testing.T) {
-  id := uuid.NewV4()
+  id := uuid.New()
 
   switch parsedCommand := Command(version, []string{"delete", id.String()}).(type) {
     case command.Delete:
@@ -265,7 +265,7 @@ func TestExecute_Delete(t *testing.T) {
 }
 
 func TestExecute_DeleteWithCustomVaultPath(t *testing.T) {
-  id := uuid.NewV4()
+  id := uuid.New()
   vaultPath := "/foo/bar/baz"
 
   switch parsedCommand := Command(version, []string{"delete", id.String(), "--path", vaultPath}).(type) {
@@ -285,7 +285,7 @@ func TestExecute_DeleteWithCustomVaultPath(t *testing.T) {
 }
 
 func TestExecute_DeleteWithVaultName(t *testing.T) {
-  id := uuid.NewV4()
+  id := uuid.New()
   vaultName := "foo-bar"
 
   switch parsedCommand := Command(version, []string{"delete", id.String(), "--vault", vaultName}).(type) {
@@ -388,8 +388,8 @@ func TestParseUsersDirectoryForVaultCommands(t *testing.T) {
 	for _, args := range [][]string{
 		{"list", "--vault=production", "--users-dir=/tmp/users"},
 		{"add", "example", "--users-dir=/tmp/users"},
-		{"edit", uuid.NewV4().String(), "--users-dir=/tmp/users"},
-		{"delete", uuid.NewV4().String(), "--users-dir=/tmp/users"},
+		{"edit", uuid.New().String(), "--users-dir=/tmp/users"},
+		{"delete", uuid.New().String(), "--users-dir=/tmp/users"},
 		{"user-add", "bob", "--users-dir=/tmp/users"},
 		{"user-list", "--users-dir=/tmp/users"},
 		{"user-remove", "bob", "--users-dir=/tmp/users"},
@@ -435,7 +435,19 @@ func TestRawOutputOptionAndMalformedID(t *testing.T) {
  if cmd := Command(version, []string{"list", "--raw"}).(command.List); !cmd.Raw { t.Fatal("Raw option ignored") }
  parser := &docopt.Parser{HelpHandler: docopt.PrintHelpOnly}
  for _, name := range []string{"edit", "delete"} {
-  if _, err := parseArguments(parser, version, []string{name, "bad-id"}); err == nil { t.Fatalf("%s accepted invalid UUID", name) }
+  for _, id := range []string{"bad-id", "zb57a54a-c70b-4a81-87db-7839d16f0176"} {
+   if _, err := parseArguments(parser, version, []string{name, id}); err == nil { t.Fatalf("%s accepted invalid UUID %q", name, id) }
+  }
+  id := uuid.New()
+  cmd := Command(version, []string{name, id.String()})
+  switch c := cmd.(type) {
+  case command.Edit:
+   if c.Id != id { t.Fatal("Edit lost ID") }
+  case command.Delete:
+   if c.Id != id { t.Fatal("Delete lost ID") }
+  default:
+   t.Fatalf("Unexpected command %T", cmd)
+  }
  }
 }
 

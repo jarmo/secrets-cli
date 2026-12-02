@@ -3,7 +3,7 @@ package command
 import (
   "fmt"
   "os"
-  "github.com/satori/go.uuid"
+  "github.com/google/uuid"
   "github.com/jarmo/secrets/storage"
   "github.com/jarmo/secrets-cli/v8/cli/vaultfile"
 )

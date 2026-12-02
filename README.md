@@ -71,7 +71,7 @@ secrets user-password-change alice
 
 A password change revokes all enrolled web passkeys. Enroll them again after password login. It does not rotate the account identity or vault keys; someone with a copied private key or an old account record and its old password may retain access. Before upgrading, ensure every user knows their current password, since existing web passkeys need one-time re-enrollment.
 
-Usernames ending in `.pending` are reserved. Migrate any existing account using that suffix before upgrading; see the [library security and backup guidance](https://github.com/jarmo/secrets#security-and-backups).
+Usernames are case-insensitive and stored in lowercase. Usernames ending in `.pending` are reserved. Migrate any existing account using that suffix before upgrading; see the [library security and backup guidance](https://github.com/jarmo/secrets#security-and-backups).
 
 `user-remove` revokes access to that vault but leaves Bob's account intact.
 

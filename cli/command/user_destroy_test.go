@@ -33,7 +33,7 @@ func TestUserDestroyRevokesConfiguredVaults(t *testing.T) {
 	if err := storage.AssociateUserForUser(vaultPath, aliceKey, bob.Identity); err != nil {
 		t.Fatal(err)
 	}
-	command := UserDestroy{Username: "bob", UsersDirectory: directory}
+	command := UserDestroy{Username: "BoB", UsersDirectory: directory}
 	if err := command.destroy("alice", []byte("wrong-password")); err == nil {
 		t.Fatal("Incorrect user password destroyed the account")
 	}
@@ -50,7 +50,7 @@ func TestUserDestroyRevokesConfiguredVaults(t *testing.T) {
 	if err := os.Remove(malformed); err != nil {
 		t.Fatal(err)
 	}
-	if err := command.destroy("alice", []byte("alice-password")); err != nil {
+	if err := command.destroy("ALICE", []byte("alice-password")); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := user.Load(directory, "bob"); !os.IsNotExist(err) {

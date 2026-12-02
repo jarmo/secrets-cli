@@ -33,7 +33,7 @@ func TestActivateUser(t *testing.T) {
 			t.Fatalf("Invalid password created an account: %v", err)
 		}
 	}
-	if err := activateUser(directory, "bob", code, []byte("correct-password"), []byte("correct-password")); err != nil {
+	if err := activateUser(directory, "BoB", code, []byte("correct-password"), []byte("correct-password")); err != nil {
 		t.Fatal(err)
 	}
 	if _, _, err := user.Authenticate(directory, "bob", []byte("correct-password")); err != nil {

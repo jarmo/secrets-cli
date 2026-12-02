@@ -70,7 +70,7 @@ func TestUserPasswordChangePreservesVaultAccess(t *testing.T) {
 			}
 		})
 	}
-	if err := changeUserPassword(directory, "alice", oldPassword, newPassword, newPassword); err != nil {
+	if err := changeUserPassword(directory, "ALIce", oldPassword, newPassword, newPassword); err != nil {
 		t.Fatal(err)
 	}
 	if _, _, err := user.Authenticate(directory, "alice", oldPassword); err == nil {

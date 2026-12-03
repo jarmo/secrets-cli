@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/jarmo/secrets-cli/v8/input"
-	"github.com/jarmo/secrets-cli/v8/storage/path"
+	"github.com/jarmo/secrets-cli/v9/input"
+	"github.com/jarmo/secrets-cli/v9/storage/path"
 	"github.com/jarmo/secrets/user"
 	"github.com/jarmo/secrets/secret"
 	"github.com/jarmo/secrets/storage"

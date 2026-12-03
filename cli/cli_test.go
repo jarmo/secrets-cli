@@ -4,7 +4,7 @@ import (
   "testing"
   "github.com/docopt/docopt-go"
   "github.com/google/uuid"
-  "github.com/jarmo/secrets-cli/v8/cli/command"
+  "github.com/jarmo/secrets-cli/v9/cli/command"
 )
 
 const version = "1.3.3.7"

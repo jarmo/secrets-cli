@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/jarmo/secrets-cli/v8/storage/path"
+	"github.com/jarmo/secrets-cli/v9/storage/path"
 	"github.com/jarmo/secrets/user"
 	"github.com/jarmo/secrets/storage"
 )

@@ -4,7 +4,7 @@ Command-line client for [secrets](https://github.com/jarmo/secrets). It works in
 
 ## Installation
 
-Download a binary from [releases](https://github.com/jarmo/secrets-cli/releases), extract it, and put the `secrets` executable in your `PATH`. You can also build it from source.
+Download a binary from [releases](https://github.com/jarmo/secrets-cli/releases), extract it, and put the `secrets` executable in your `PATH`. You can also [build it from source](#development). On Windows, use private NTFS storage; see the [filesystem requirements](https://github.com/jarmo/secrets#security-and-backups).
 
 ## Getting started
 
@@ -69,21 +69,21 @@ secrets user-remove bob --vault production
 secrets user-password-change alice
 ```
 
-A password change revokes all enrolled web passkeys. Enroll them again after password login. It does not rotate the account identity or vault keys; someone with a copied private key or an old account record and its old password may retain access. Before upgrading, ensure every user knows their current password, since existing web passkeys need one-time re-enrollment.
+Usernames are case-insensitive. Names ending in `.pending` are reserved. Changing a password revokes all enrolled web passkeys; users can enroll them again with their new password.
 
-Usernames are case-insensitive and stored in lowercase. Usernames ending in `.pending` are reserved. Migrate any existing account using that suffix before upgrading; see the [library security and backup guidance](https://github.com/jarmo/secrets#security-and-backups).
+`user-remove` revokes access to a vault but leaves the account intact. All members have equal privileges, including the ability to share or revoke access.
 
-`user-remove` revokes access to that vault but leaves Bob's account intact.
+### Unresolved vault members
 
-Membership commands warn about unreadable or invalid account files (including synchronization conflict copies) and continue only if all actual vault recipients can be resolved. If a member's account file is missing, restore the record or wait for synchronization before retrying. To deliberately revoke every unresolvable recipient, use:
+If a vault member's account file is missing or invalid, restore it before modifying membership. To deliberately revoke all unresolved recipients, use:
 
 ```sh
-secrets user-remove bob --remove-unknown --vault production
-# Or revoke only unresolved recipients, e.g. if the target account is missing:
 secrets user-remove --remove-unknown --vault production
 ```
 
-This requires typing `yes` to confirm. All unresolved entries at execution time are removed, not just the missing user you suspect. Their names cannot be recovered from opaque vault recipient identifiers; the command reports the number removed and warns about skipped files. Known recipients other than the explicit target retain access, and the vault key is rotated. The acting account must be resolvable, and removal of the last recipient is rejected. Stop synchronization and other membership changes before using recovery; verify the retained members can still open the vault. Older copies remain decryptable by their original members. `user-destroy` never implicitly drops unknown recipients; recover affected vaults first.
+To also remove a known member, use `secrets user-remove bob --remove-unknown --vault production`. Confirmation is required. This removes every unresolved recipient, including legitimate users whose account files are missing. The last member cannot be removed.
+
+### Deleting an account
 
 To revoke a user from all vaults in `VaultsDir` and delete the account:
 
@@ -91,23 +91,23 @@ To revoke a user from all vaults in `VaultsDir` and delete the account:
 secrets user-destroy bob
 ```
 
-For `user-list`, `user-remove` and `user-destroy`, enter the acting user's username and password when prompted. Positional usernames still identify the target account. The acting user must be able to inspect every discovered vault. All active vaults involving Bob must be present directly in `VaultsDir` before destroying his account; vaults outside that directory (including those opened using `--path`), hidden vaults and nested vaults are not included. Stop concurrent vault creation, moves and access changes while destroying an account. Revocation rotates affected vault keys, but older backups remain decryptable with credentials valid when they were created.
+Authenticate as a different trusted user who can access every discovered vault. All affected vaults must be present directly in `VaultsDir`; external, hidden and nested vaults are not included. If Bob is the only member of a vault, grant a trusted recovery account access before removing him. Resolve unknown recipients before destroying an account. Stop other writers during the operation, and verify that the remaining users retain access.
 
 ## Credential compromise and recovery
 
-A password change (`secrets user-password-change alice`) revokes current web passkeys and sessions but only re-encrypts the same identity key. Use it when the password or an enrolled passkey is suspected compromised and there is no evidence that the underlying private key was copied. An attacker who logged in may already have read or changed secrets; investigate membership and rotate exposed credentials at their issuing services.
+If a password or web passkey is compromised, change the account password with `secrets user-password-change alice`. This revokes web sessions and passkeys but does not replace the underlying identity key. Investigate unauthorized access and replace exposed passwords, tokens and other secrets at their issuing services.
 
-If an attacker has a copy of the account JSON with the password valid for that copy, an unlocked identity key, or a usable passkey wrapper and its PRF result, changing the password is insufficient. Use the existing administrative commands to remove the old identity and create a fresh one:
+If the identity key itself may have been exposed (for example, an account file and its password were both stolen), replace the account:
 
-1. Isolate compromised hosts and remove their storage and sync access. Stop web services, other writers and synchronization across peers; make a consistent backup of the current, verified account and vault files.
-2. Inventory every vault the old identity can open (including external paths, hidden and nested vaults). Consolidate active vaults directly in the effective `VaultsDir` and record their memberships. The acting recovery account must have access to **every** discovered vault, even unrelated ones. Use a trusted account other than the one being destroyed; temporarily grant it access where necessary. For a personal vault, the original user must grant a trusted recovery account access before removing the old account. This discloses the vault contents to that recovery account. If nobody can unlock a vault, there is no recovery; do not destroy the last usable identity.
-3. Run `secrets user-destroy alice` and authenticate as the recovery account. This rotates the keys of affected vaults, removes the old identity and deletes the account. If it fails, stop and investigate; the operation spans multiple files and is not atomic. Verify memberships and retain access before proceeding.
-4. Run `secrets user-create alice` and `secrets user-activate alice`. The new account has a fresh X25519 key. Restore its intended membership with `secrets user-add alice --vault production` (repeat for every previously authorized vault) using the recovery account or another retained member.
-5. Verify the new account and retained members can read the vaults; remove any temporary recovery membership with `user-remove`. Re-enroll web passkeys, rotate the actual exposed credentials, and synchronize only the verified current files to trusted peers before restarting services.
+1. Isolate compromised hosts, revoke their storage access, stop other writers and back up the account and vault files.
+2. Record the memberships of all affected vaults. Ensure they are directly in `VaultsDir` and that a separate trusted recovery account can access every discovered vault. For personal vaults, grant this account access first; it will be able to read and copy all secrets.
+3. Run `secrets user-destroy alice` as the recovery account. This removes the old account and rotates affected vault keys. If any step fails, investigate before continuing; the operation is not atomic across vaults.
+4. Recreate Alice with `secrets user-create alice` and `secrets user-activate alice`. Restore her intended memberships with `secrets user-add alice --vault production` for each relevant vault.
+5. Verify access, remove any temporary recovery memberships and re-enroll web passkeys.
 
-If only a vault encryption key is compromised, remove the compromised recipient with `user-remove` (or, when all members are trusted, remove and re-add a consenting member to trigger key rotation). For a single-member vault, first add a trusted temporary recovery account, then remove that account to rotate the key; if the sole member's identity was compromised, replace that identity as above instead. Do not re-add a compromised identity. Never remove the last recipient. Every member has equal privileges; a temporary recovery member can read and copy all secrets.
+If a vault key alone was compromised, removing a member rotates the vault key. If every member is trusted, you can add and then remove a temporary trusted account instead. Never re-add a compromised identity or remove the last member.
 
-Revocation affects current, successfully rotated vaults only. Backups and old synchronized files remain readable with their original keys, and an untrusted writer can roll back membership. Do not restore old files to an active deployment without checking their membership and rotating affected keys. There is no built-in protection against rollback or account substitution.
+There is no recovery if nobody can unlock a vault. Historical copies and already disclosed secrets cannot be revoked. See the [security and backup guidance](https://github.com/jarmo/secrets#security-and-backups).
 
 ## Vaults and configuration
 
@@ -127,35 +127,20 @@ Override either directory with an absolute path in `config.json`, for example:
 
 ```json
 {
-  "VaultsDir": "/home/alice/Dropbox/secrets/vaults",
-  "UsersDir": "/home/alice/Dropbox/secrets/users"
+  "VaultsDir": "/home/alice/secrets/vaults",
+  "UsersDir": "/home/alice/secrets/users"
 }
 ```
 
 Only these two case-sensitive properties are supported. Omitted or empty properties use their defaults. Create explicitly configured vault directories before use; the default vault directory is created automatically when initializing a named vault. The `--users-dir` flag overrides `UsersDir` for an individual command. Changing a configured directory does not move any existing files.
 
-Vaults are discovered automatically from regular, non-hidden `.json` files directly in `VaultsDir`. Names are case-sensitive and may contain ASCII letters, digits, hyphens, underscores and dots, but must not start with a dot. Symbolic links, subdirectories, lock files and other extensions are excluded. Keep only active vault files in this directory; store backups elsewhere. Renaming `production.json` to `company.json` changes its vault name to `company`. A newly synchronized vault appears automatically without editing the configuration.
+Vaults are discovered automatically from regular, non-hidden `.json` files directly in `VaultsDir`. Names are case-sensitive and may contain ASCII letters, digits, hyphens, underscores and dots, but must not start with a dot. Symbolic links, subdirectories, lock files and other extensions are excluded. Keep only active vault files in this directory; store backups elsewhere. Renaming `production.json` to `company.json` changes its vault name to `company`.
 
 Use `--path` for exceptional access outside `VaultsDir`, for example `secrets list --path /mnt/backup/production.json`. Initialization with `--path` creates the file at the given location, without registering it or changing the configuration. To use a vault with both CLI and web, keep it directly in `VaultsDir` with a valid filename.
 
-Vault files can be backed up or synchronized using your preferred tools. Back up the user directory as well: without the users' encrypted identities and their passwords, encrypted vaults may become inaccessible.
+Back up both vault files and the user directory. See the [filesystem requirements](https://github.com/jarmo/secrets#security-and-backups).
 
-Run `secrets --help` for the full command and option reference. Check the installed version with `secrets --version`. Release builds use the Git tag; development builds show a commit identifier (and `-dirty` for uncommitted changes).
-
-## Migrating configuration from CLI 7.x / web 2.x
-
-CLI 8.x and web 3.x no longer support the array-based configuration or the object containing a `Vaults` array. The `--alias` flag has been replaced by `--vault`. Migrate before starting the new versions:
-
-1. Stop the web server and other vault writers (including synchronization during file moves). Back up `config.json`, all vault files and the user directory. If any vault still uses legacy password-based access, migrate it using CLI 7.x first (see below).
-2. Inspect every old `Path` and `Alias`. Choose one directory for all active vaults. If the vaults already share a directory and have suitable `.json` filenames, leave them where they are; otherwise move or copy them into the chosen directory. Resolve name collisions without overwriting any files, and rename files if you want the old aliases to remain their names. Keep any old copies outside the active directory and preserve their permissions.
-3. Replace the old configuration with the two-property object above, using the actual vault directory as `VaultsDir` and retaining the previous `UsersDir` (or omit it if the default is still correct). Do not retain the old `Vaults` array. Old configurations are rejected with an error rather than silently ignored.
-4. Upgrade CLI and web together. Check that all vaults are discoverable, that existing users can access their vaults, and that all active vaults are included before using `user-destroy`. Resume synchronization only after verifying the new layout. Update scripts and completion installations to use `--vault` instead of `--alias`.
-
-Already-migrated user-only version-2 vaults do not need re-encryption or a format conversion for this configuration change. If the old alias was `production` but the file was `company-secrets.json`, use `--vault company-secrets` and `/vaults/company-secrets`, or rename the file to `production.json` to retain the original name and URL.
-
-## Legacy vaults
-
-Legacy password-only vaults are no longer supported. If you still use them, stay on the latest [secrets-cli 7.x](https://github.com/jarmo/secrets-cli/releases) and [secrets-web 2.x](https://github.com/jarmo/secrets-web/releases). Back up and migrate all legacy vaults to user-only access with CLI 7.x before upgrading to CLI 8.x or web 3.x. See the [7.x migration guide](https://github.com/jarmo/secrets-cli/blob/v7.1.1/README.md#migrating-legacy-vaults). Existing user-only version-2 vaults do not need migration.
+Run `secrets --help` for the full command and option reference. Check the installed version with `secrets --version`.
 
 ## Shell completion
 
@@ -189,11 +174,7 @@ Then start a new shell. Secret IDs are not completed because looking them up wou
 
 ## Development
 
-On Windows, use a private NTFS account directory and run CLI and web under the same Windows account. See the [library Windows ACL policy](https://github.com/jarmo/secrets#security-and-backups).
-
-`make test` runs Go tests and `go vet`. Use `make race` for the Go race detector (requires CGO and a supported native compiler/platform), and `make vulncheck` for the pinned Go vulnerability scanner (requires network access to the module proxy and vulnerability database). `make release` requires all these checks to succeed before publishing.
-
-GitHub Actions runs tests, `go vet`, race-detector tests and `govulncheck` on pushes, pull requests and weekly. The workflow verifies the committed vendored dependency tree; when updating modules, run the usual `make` or `make test` and commit the regenerated vendor files. Dependabot proposes Go module and GitHub Actions updates; review them and regenerate vendor files if needed. CI has read-only repository permissions and does not publish releases.
+Install the Go version specified in `.tool-versions`:
 
 ```sh
 git clone https://github.com/jarmo/secrets-cli.git
@@ -202,16 +183,18 @@ make test
 make install
 ```
 
-`make install` builds the `secrets` executable into the Go binary directory. Use `INSTALL_DIR=/custom/bin` to change the installation directory.
+`make install` installs the executable into the Go binary directory. Set `INSTALL_DIR=/custom/bin` to use another directory.
 
-Bump `VERSION` in `secrets.go`, commit the change, then run `make release`. The release script creates the GitHub tag automatically and fails if the tag already exists. Set `GITHUB_RELEASE_TOKEN` to a token with repository Contents write permission.
+`make test` runs Go tests and `go vet`. Use `make race` for race detection (requires CGO and a compatible C compiler) and `make vulncheck` for vulnerability scanning (requires network access). When changing dependencies, commit the regenerated vendor files.
+
+To publish a release, bump `VERSION` in `secrets.go`, commit the change, set `GITHUB_RELEASE_TOKEN` to a token with repository Contents write permission and run `make release`. It runs the required checks and creates the GitHub tag automatically.
 
 ### Release verification
 
-Release archives are accompanied by SHA-512 checksums. To check a downloaded archive, run the following command from the download directory, substituting the actual archive filename:
+Release archives include SHA-512 checksums. From the download directory, substitute the actual filename:
 
 ```sh
 shasum -a 512 -c archive.zip.sha512
 ```
 
-Checksums detect corruption but do not independently authenticate the publisher: an attacker able to replace both the archive and checksum can bypass this check. If you prefer not to trust prebuilt binaries, check out a trusted release tag or commit and build from source using the development instructions above. This still requires trusting the source, dependencies and build environment.
+Checksums verify integrity, not publisher authenticity. Alternatively, build from a trusted source revision.

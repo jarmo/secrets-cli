@@ -8,7 +8,7 @@ import (
 
   "github.com/jarmo/secrets/user"
   "github.com/jarmo/secrets/storage"
-  "github.com/jarmo/secrets-cli/v10/storage/path"
+  "github.com/jarmo/secrets-cli/v11/storage/path"
 )
 
 func TestInitializeExecuteUsesConfiguredUsersDirectory(t *testing.T) {

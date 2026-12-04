@@ -3,7 +3,7 @@ package command
 import (
   "fmt"
   "github.com/jarmo/secrets/vault"
-  "github.com/jarmo/secrets-cli/v10/cli/vaultfile"
+  "github.com/jarmo/secrets-cli/v11/cli/vaultfile"
 )
 
 type List struct {

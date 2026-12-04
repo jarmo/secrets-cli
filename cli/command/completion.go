@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/jarmo/secrets-cli/v10/completion"
+	"github.com/jarmo/secrets-cli/v11/completion"
 )
 
 type Completion struct {

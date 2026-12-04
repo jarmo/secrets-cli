@@ -1,4 +1,4 @@
-module github.com/jarmo/secrets-cli/v10
+module github.com/jarmo/secrets-cli/v11
 
 go 1.27
 

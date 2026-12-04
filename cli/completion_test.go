@@ -3,7 +3,7 @@ package cli
 import (
 	"testing"
 
-	"github.com/jarmo/secrets-cli/v10/cli/command"
+	"github.com/jarmo/secrets-cli/v11/cli/command"
 )
 
 func TestCommandCompletion(t *testing.T) {

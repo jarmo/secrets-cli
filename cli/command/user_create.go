@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/jarmo/secrets-cli/v10/storage/path"
+	"github.com/jarmo/secrets-cli/v11/storage/path"
 	"github.com/jarmo/secrets/user"
 )
 

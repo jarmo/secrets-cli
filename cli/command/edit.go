@@ -5,8 +5,8 @@ import (
   "os"
   "github.com/google/uuid"
   "github.com/jarmo/secrets/storage"
-  "github.com/jarmo/secrets-cli/v9/input"
-  "github.com/jarmo/secrets-cli/v9/cli/vaultfile"
+  "github.com/jarmo/secrets-cli/v10/input"
+  "github.com/jarmo/secrets-cli/v10/cli/vaultfile"
 )
 
 type Edit struct {

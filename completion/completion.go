@@ -6,7 +6,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/jarmo/secrets-cli/v9/storage/path"
+	"github.com/jarmo/secrets-cli/v10/storage/path"
 	"github.com/jarmo/secrets/user"
 )
 

@@ -6,7 +6,7 @@ import (
   "strings"
   "github.com/docopt/docopt-go"
   "github.com/google/uuid"
-  "github.com/jarmo/secrets-cli/v9/cli/command"
+  "github.com/jarmo/secrets-cli/v10/cli/command"
 )
 
 func Command(version string, args []string) command.Executable {

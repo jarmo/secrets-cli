@@ -5,7 +5,7 @@ import (
   "github.com/jarmo/secrets-cli/v10/cli"
 )
 
-const VERSION = "10.0.0"
+const VERSION = "10.0.1"
 
 var version = "v" + VERSION
 

@@ -198,3 +198,35 @@ shasum -a 512 -c archive.zip.sha512
 ```
 
 Checksums verify integrity, not publisher authenticity. Alternatively, build from a trusted source revision.
+
+## Post-quantum migration
+
+Password authentication automatically upgrades a legacy account. Opening an
+accessible legacy vault attempts migration without losing access while other
+recipients still need to upgrade their accounts. A new vault requires an
+upgraded recipient identity.
+
+Inspect the record formats without authenticating or modifying files:
+
+```sh
+secrets pq-status
+secrets pq-status --vault production
+secrets pq-status --path /path/to/vault.json --users-dir /path/to/users
+```
+
+Authenticate once and attempt migration of accessible configured vaults, or
+select a single vault:
+
+```sh
+secrets pq-migrate
+secrets pq-migrate --vault production
+secrets pq-migrate --path /path/to/vault.json --users-dir /path/to/users
+```
+
+The migration command reports recipients still requiring a password login and
+counts unresolved recipients. It never removes recipients. Incomplete explicit
+migrations or blocked accessible vaults return a nonzero exit status. Status
+reports structural formats, not authenticated integrity. Back up the account
+and vault directories, upgrade all clients before authenticating, and coordinate
+migration on a single writer when using replicated storage. Old backups remain
+classical-only.

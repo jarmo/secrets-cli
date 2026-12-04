@@ -6,9 +6,9 @@ import (
 	"os"
 	"sort"
 
+	"github.com/jarmo/secrets/crypto"
 	"github.com/jarmo/secrets-cli/v9/cli/vaultfile"
 	"github.com/jarmo/secrets-cli/v9/storage/path"
-	"github.com/jarmo/secrets/crypto"
 	"github.com/jarmo/secrets/storage"
 )
 
@@ -32,6 +32,7 @@ func (command UserList) Execute() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+	vaultfile.MigrateVault(vaultPath, directory, privateKey)
 	printUsers(os.Stdout, users)
 }
 

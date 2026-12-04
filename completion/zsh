@@ -9,7 +9,7 @@
   local -a choices options
 
   if (( CURRENT == 2 )); then
-    compadd -- list add edit delete initialize user-create user-activate user-add user-list user-remove user-destroy user-password-change completion --help -h --version -v
+    compadd -- list add edit delete initialize user-create user-activate user-add user-list user-remove user-destroy user-password-change pq-status pq-migrate completion --help -h --version -v
     return
   fi
 
@@ -55,7 +55,7 @@
         options=(--vault --path --users-dir --raw --help -h) ;;
       user-remove)
         options=(--vault --path --users-dir --remove-unknown --help -h) ;;
-      user-add|user-list|initialize)
+      user-add|user-list|initialize|pq-status|pq-migrate)
         options=(--vault --path --users-dir --help -h) ;;
       user-destroy) options=(--users-dir --help -h) ;;
       user-create|user-activate|user-password-change)

@@ -17,6 +17,8 @@ func terminalOutput(value string, raw, terminal bool) string {
 	if raw || !terminal {
 		return value
 	}
+	// Preserve CRLF line endings without allowing standalone carriage returns.
+	value = strings.ReplaceAll(value, "\r\n", "\n")
 	var out strings.Builder
 	for len(value) > 0 {
 		r, size := utf8.DecodeRuneInString(value)

@@ -19,7 +19,7 @@ type Vault struct {
 
 func Open(vaultPath, usersDirectory string) Vault {
 	privateKey := AskUserKey(usersDirectory)
-	vault, err := openWithKey(vaultPath, usersDirectory, privateKey)
+	vault, err := openWithKey(vaultPath, privateKey)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
@@ -35,7 +35,6 @@ func Authorize(vaultPath, usersDirectory string) *crypto.IdentityPrivateKey {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	MigrateVault(vaultPath, usersDirectory, privateKey)
 	return privateKey
 }
 
@@ -61,7 +60,7 @@ func OpenWithPassword(vaultPath, username, usersDirectory string, password []byt
 	if err != nil {
 		return Vault{}, err
 	}
-	return openWithKey(vaultPath, usersDirectory, privateKey)
+	return openWithKey(vaultPath, privateKey)
 }
 
 func authenticate(username, usersDirectory string, password []byte) (*crypto.IdentityPrivateKey, error) {
@@ -76,31 +75,12 @@ func authenticate(username, usersDirectory string, password []byte) (*crypto.Ide
 	return privateKey, err
 }
 
-func openWithKey(vaultPath, usersDirectory string, privateKey *crypto.IdentityPrivateKey) (Vault, error) {
-	directory, err := path.UsersDirectory(usersDirectory)
-	if err != nil {
-		return Vault{}, err
-	}
-	secrets, migrationErr, err := storage.ReadForUserWithMigration(vaultPath, directory, privateKey)
-	if migrationErr != nil {
-		fmt.Fprintln(os.Stderr, "Warning: unable to migrate vault to post-quantum format; run pq-migrate for details.")
-	}
+func openWithKey(vaultPath string, privateKey *crypto.IdentityPrivateKey) (Vault, error) {
+	secrets, err := storage.ReadForUser(vaultPath, privateKey)
 	if err != nil {
 		return Vault{}, err
 	}
 	return Vault{Secrets: secrets, privateKey: privateKey}, nil
-}
-
-// MigrateVault attempts an opportunistic migration without making an otherwise
-// successful operation fail. Use pq-migrate for actionable migration status.
-func MigrateVault(vaultPath, usersDirectory string, privateKey *crypto.IdentityPrivateKey) {
-	directory, err := path.UsersDirectory(usersDirectory)
-	if err == nil {
-		err = storage.MigrateVaultIfLegacy(vaultPath, directory, privateKey)
-	}
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "Warning: unable to migrate vault to post-quantum format; run pq-migrate for details.")
-	}
 }
 
 func (vault Vault) PrivateKey() *crypto.IdentityPrivateKey {

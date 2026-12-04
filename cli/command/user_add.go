@@ -10,9 +10,9 @@ import (
 )
 
 type UserAdd struct {
-	Username         string
-	VaultName       string
-	VaultPath        string
+	Username       string
+	VaultName      string
+	VaultPath      string
 	UsersDirectory string
 }
 
@@ -29,6 +29,5 @@ func (command UserAdd) Execute() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	vaultfile.MigrateVault(vaultPath, directory, privateKey)
 	fmt.Printf("User %s added to vault!\n", command.Username)
 }

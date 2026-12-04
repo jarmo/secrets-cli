@@ -199,34 +199,15 @@ shasum -a 512 -c archive.zip.sha512
 
 Checksums verify integrity, not publisher authenticity. Alternatively, build from a trusted source revision.
 
-## Post-quantum migration
+## Migrating older accounts and vaults
 
-Password authentication automatically upgrades a legacy account. Opening an
-accessible legacy vault attempts migration without losing access while other
-recipients still need to upgrade their accounts. A new vault requires an
-upgraded recipient identity.
-
-Inspect the record formats without authenticating or modifying files:
-
-```sh
-secrets pq-status
-secrets pq-status --vault production
-secrets pq-status --path /path/to/vault.json --users-dir /path/to/users
-```
-
-Authenticate once and attempt migration of accessible configured vaults, or
-select a single vault:
-
-```sh
-secrets pq-migrate
-secrets pq-migrate --vault production
-secrets pq-migrate --path /path/to/vault.json --users-dir /path/to/users
-```
-
-The migration command reports recipients still requiring a password login and
-counts unresolved recipients. It never removes recipients. Incomplete explicit
-migrations or blocked accessible vaults return a nonzero exit status. Status
-reports structural formats, not authenticated integrity. Back up the account
-and vault directories, upgrade all clients before authenticating, and coordinate
-migration on a single writer when using replicated storage. Old backups remain
-classical-only.
+Only hybrid X25519 and ML-KEM-1024 user accounts (format 2) and vaults
+(format 3) are supported. To migrate older accounts and vaults, use the latest
+[secrets-cli 10.x](https://github.com/jarmo/secrets-cli/releases) and, optionally,
+[secrets-web 5.x](https://github.com/jarmo/secrets-web/releases). Back up your
+account and vault files before migration. Use the 10.x CLI's `pq-status` and
+`pq-migrate` commands and verify that all users can open their migrated vaults
+before upgrading. Older password-based vaults must first be migrated using
+CLI 7.x. Users of classical accounts must authenticate with their passwords and re-enroll
+any previously registered passkeys during that migration. Existing hybrid
+accounts, vaults and passkeys need no further migration.

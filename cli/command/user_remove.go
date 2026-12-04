@@ -51,9 +51,6 @@ func (command UserRemove) Execute() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	if storage.CanAccessForUser(vaultPath, privateKey) == nil {
-		vaultfile.MigrateVault(vaultPath, directory, privateKey)
-	}
 	if command.Username != "" {
 		fmt.Printf("User %s removed from vault!\n", command.Username)
 	}

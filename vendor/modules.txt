@@ -4,7 +4,7 @@ github.com/docopt/docopt-go
 # github.com/google/uuid v1.6.0
 ## explicit
 github.com/google/uuid
-# github.com/jarmo/secrets v0.0.0-20261203185908-d82efb3c696d
+# github.com/jarmo/secrets v0.0.0-20261204113040-9c69867b36b3
 ## explicit; go 1.27
 github.com/jarmo/secrets/crypto
 github.com/jarmo/secrets/internal/securefile

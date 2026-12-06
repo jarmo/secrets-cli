@@ -5,7 +5,7 @@ go 1.27
 require (
 	github.com/docopt/docopt-go v0.0.0-20180111231733-ee0de3bc6815
 	github.com/google/uuid v1.6.0
-	github.com/jarmo/secrets v0.0.0-20261206085706-e8bca33f5955
+	github.com/jarmo/secrets v0.0.0-20261206101450-78451a4ed5cb
 	golang.org/x/term v0.48.0
 )
 

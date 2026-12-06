@@ -36,7 +36,7 @@ secrets list --vault production
 secrets list "secret" --vault production
 ```
 
-The optional `list` filter matches characters in order, ignoring case, in either the secret name or value. For example, `secrets list "mysct"` matches `my secret`. A full secret ID also matches exactly. Results are ordered by name.
+The optional `list` filter matches case-insensitive substrings or compact abbreviations in the secret name or value. Fuzzy matches must occur within a single line of a field. For example, `secrets list "mysct"` matches `my secret`. A full secret ID also matches exactly. Results are ordered by name.
 
 Use the secret ID returned by `list` to edit or delete it:
 

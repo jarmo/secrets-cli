@@ -2,8 +2,8 @@ github.com/docopt/docopt-go v0.0.0-20180111231733-ee0de3bc6815 h1:bWDMxwH3px2JBh
 github.com/docopt/docopt-go v0.0.0-20180111231733-ee0de3bc6815/go.mod h1:WwZ+bS3ebgob9U8Nd0kOddGdZWjyMGR8Wziv+TBNwSE=
 github.com/google/uuid v1.6.0 h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=
 github.com/google/uuid v1.6.0/go.mod h1:TIyPZe4MgqvfeYDBFedMoGGpEw/LqOeaOT+nhxU+yHo=
-github.com/jarmo/secrets v0.0.0-20261206101450-78451a4ed5cb h1:ZkrogQheTHsZ0/2JF6HB4SXWUNn3r6BMR7V6VPgRCwk=
-github.com/jarmo/secrets v0.0.0-20261206101450-78451a4ed5cb/go.mod h1:8vx3Gyri+CVb6gj9MM0rcdV8uEEIJOHat+OJ/CPkIqY=
+github.com/jarmo/secrets v0.0.0-20261211125344-6a2eba826e4f h1:hp6Lk30bYk3VWKdpDIciNA1Zh5BkqF88KnoTq6MnS4I=
+github.com/jarmo/secrets v0.0.0-20261211125344-6a2eba826e4f/go.mod h1:3znnH65rY9XFNLbLkQRa4XpMke88/BeKoL0yZI5kFF0=
 golang.org/x/crypto v0.60.0 h1:ZZMKc4TJTB73XU6H3cfAlI5bOWTnn47DUwAop52Vv/I=
 golang.org/x/crypto v0.60.0/go.mod h1:NhOHI5RBk/SM9yMD4GtHS6kNo+dnvAWYDXffMinM6+U=
 golang.org/x/sys v0.51.0 h1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s=

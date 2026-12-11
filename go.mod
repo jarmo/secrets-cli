@@ -1,6 +1,6 @@
 module github.com/jarmo/secrets-cli/v11
 
-go 1.27
+go 1.27.5
 
 require (
 	github.com/docopt/docopt-go v0.0.0-20180111231733-ee0de3bc6815
@@ -10,6 +10,6 @@ require (
 )
 
 require (
-	golang.org/x/crypto v0.59.0 // indirect
-	golang.org/x/sys v0.50.0 // indirect
+	golang.org/x/crypto v0.60.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
 )

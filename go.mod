@@ -6,7 +6,7 @@ require (
 	github.com/docopt/docopt-go v0.0.0-20180111231733-ee0de3bc6815
 	github.com/google/uuid v1.6.0
 	github.com/jarmo/secrets v0.0.0-20261211125344-6a2eba826e4f
-	golang.org/x/term v0.48.0
+	golang.org/x/term v0.49.0
 )
 
 require (
